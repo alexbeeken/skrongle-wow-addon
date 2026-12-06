@@ -513,7 +513,7 @@ local function State(button)
 end
 
 -- The border says what a button is: chosen (gold), right or wrong. A red
--- button has no border to colour.
+-- button has no border of its own: one is drawn over it for a verdict only.
 local function RefreshBorder(button, state)
 	local colorName = state.verdict or (state.selected and "accent") or nil;
 	if state.border then
@@ -526,6 +526,18 @@ local function RefreshBorder(button, state)
 		end
 	elseif state.edges then
 		StyleEdges(state.edges, colorName or "muted", colorName and 2 or 1);
+	elseif state.kind == "action" then
+		if state.verdict and not state.verdictEdges then
+			state.verdictEdges = MakeEdges(button, "OVERLAY");
+		end
+		if state.verdictEdges then
+			if state.verdict then
+				StyleEdges(state.verdictEdges, state.verdict, 2);
+			end
+			for i = 1, 4 do
+				state.verdictEdges[i]:SetShown(state.verdict ~= nil);
+			end
+		end
 	end
 	if state.kind == "option" then
 		-- A chosen tile is also lit, so it differs from the others in more than colour.

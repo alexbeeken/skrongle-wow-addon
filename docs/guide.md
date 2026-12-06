@@ -173,7 +173,7 @@ A lesson is made of teaching cards and ten kinds of exercise. A teaching card as
 | Teaching card | Read a short rule with an example, then press **Got it**. |
 | Pick one | Choose the right answer from up to six options. |
 | True or false | Decide whether a statement is right. |
-| Typed answer | Type the answer and press **Check** or Enter. Buttons under the box type the course's special characters. Capital letters, extra spaces and punctuation at the ends do not matter. Accents do: an answer that is right apart from its accents is marked wrong, with the note "Check the accents." |
+| Typed answer | Type the answer and press **Check** or Enter. Buttons under the box type the accented letters and marks of the course's language (á, ñ, ¿ and so on for Spanish). A course can list its own; otherwise they follow the language the course is in. Capital letters, extra spaces and punctuation at the ends do not matter. Accents do: an answer that is right apart from its accents is marked wrong, with the note "Check the accents." |
 | Number | Type a number. |
 | Word pick | See a word and choose its meaning, or see a meaning and choose the word. |
 | Pair matching | Match three to five words with their meanings. |

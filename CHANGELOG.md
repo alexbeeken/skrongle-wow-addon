@@ -9,6 +9,8 @@ The newest version is at the top. Each release has a `## <version>` heading that
 - **Require correct answer** (`/skrongle set correct off`): on, as before, only a right answer lets you through. Off, any answer does.
 - **Minutes between questions at NPCs** (`/skrongle set cooldown 10`) is now "every time" or 1 to 60 minutes, in steps of 1, and counts for every NPC together instead of each kind by itself. It starts when a round is complete.
 - Nothing is asked while you are dead or a ghost.
+- Typed answers have buttons for accented letters in every course in a language that uses them, not only in courses that list their own. Spanish, French, German, Portuguese, Italian, Catalan, Dutch, Swedish, Finnish, Danish, Norwegian, Polish, Turkish and Hungarian are covered.
+- The answers of pick-one, true-or-false and word-pick questions are the game's red buttons.
 - One round covers an NPC's other windows for two minutes, so an innkeeper who talks and then opens the shop asks once.
 
 ## 0.9.0-beta1

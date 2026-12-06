@@ -62,7 +62,7 @@ function WordPick.Build(parent)
 
 	for i = 1, MAX_BUTTONS do
 		local index = i;
-		local button = Theme.Option(view.frame, "SkrongleWordPick" .. IndexText(i));
+		local button = Theme.Button(view.frame, "SkrongleWordPick" .. IndexText(i));
 		button:SetScript("OnClick", function()
 			Pick(view, index);
 		end);

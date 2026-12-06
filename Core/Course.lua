@@ -235,6 +235,10 @@ local function AddCourse(def)
 	course.terms = Label(def.terms);
 	course.meanings = Label(def.meanings);
 	course.chars = Strings(def.chars, 24, 8);
+	if #course.chars == 0 then
+		-- The export lists none: the ones its two languages are written with.
+		course.chars = Text.LanguageChars(course.terms.lang, course.meanings.lang);
+	end
 	course.source = def.source == "site" and "site" or "bundled";
 	course.version = Optional(def.version, 32);
 	course.exportedAt = Num(def.exportedAt);
