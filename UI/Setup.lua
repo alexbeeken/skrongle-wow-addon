@@ -1,19 +1,28 @@
--- Setup.lua: the first-run setup. Three steps, shown once, a few seconds
--- after the first login: how much Skrongle should ask, which course, and a
--- sample question.
+-- Setup.lua: the introduction. Three steps, shown by itself once, a few
+-- seconds after the first login with the addon: how Skrongle works and where
+-- things are, how much it should ask, and which course to study, with a
+-- button that starts the first lesson of that course.
 --
 --   ns.Setup.Show()       "/skrongle setup": shows it again, from step 1
+--   ns.Setup.Hide()
+--   ns.Setup.Refresh()    redraws; does nothing before it was first shown
 --   ns.Setup.IsShown() -> boolean
 --
--- A choice takes effect when it is made (through ns.Settings.Set, so the
--- settings page and everything else follow). "Skip setup", Escape and the
--- controller's B end the setup and keep whatever was chosen so far; on a
--- fresh install that is the defaults. Either way settings.setupDone becomes
--- true and the setup never comes back by itself.
+-- Only once. settings.setupDone becomes true the moment the introduction is
+-- on screen, not when the player is through with it: a /reload, a crash or
+-- closing it half way never brings it back at a later login. Until it has
+-- been on screen (a login that ends during the fight it was waiting for), it
+-- is still owed and the next login shows it.
 --
--- The setup is never on screen during a fight: it waits for the fight to end,
--- and hides for the length of one that starts while it is open. While the
--- sample question is up the setup steps aside and returns after it.
+-- A choice takes effect when it is made (through ns.Settings.Set, so the
+-- settings page and everything else follow). "Skip", "Later", the X, Escape
+-- and the controller's B close the introduction and keep whatever was chosen
+-- so far; on a fresh install that is the defaults. The lesson button closes
+-- it and starts the lesson, as "/skrongle lesson" does.
+--
+-- The introduction is never on screen during a fight: it waits for the fight
+-- to end, and hides for the length of one that starts while it is open. It
+-- also waits while a question or a lesson is on screen.
 --
 -- No account, plan or web address is mentioned here (spec #31, rule 7).
 
@@ -26,13 +35,26 @@ ns.Setup = Setup;
 
 local Theme = ns.Theme;
 
-local WIDTH, HEIGHT = 460, 360;
+local WIDTH, HEIGHT = 460, 400;
 local INNER = 412;
+local BODY_HEIGHT = 256;
 local STEPS = 3;
 local LOGIN_DELAY = 3;           -- seconds after login
-local WINDOW_POLL = 0.25;        -- seconds between looks at the sample question
+local WAIT_POLL = 0.25;          -- seconds between looks while it may not be on screen
 local COURSE_ROWS = 4;
 local GATES = ns.Settings.GATE_KEYS;
+
+-- Step 1 is these, one under the other: a gold heading and a few lines.
+-- luacheck: push ignore 631
+local ABOUT = {
+	{ title = L["Lessons"],
+		text = L["You learn by taking lessons. A lesson teaches first and then asks. Start one from the Skrongle badge on the minimap, from the offer that appears when you take a flight path, or by typing /skrongle lesson."] },
+	{ title = L["While you play"],
+		text = L["What you have learned comes back as questions when you talk to NPCs, if you turn that on in the next step, and as words under enemy nameplates."] },
+	{ title = L["Where things are"],
+		text = L["Click the badge for your status and the lesson button. Right-click it, or type /skrongle, for the panel with the list of lessons. Every setting is in the game's Settings window, under AddOns, Skrongle."] },
+};
+-- luacheck: pop
 
 local PACES = {
 	{ id = "casual", title = L["Casual"],
@@ -42,17 +64,15 @@ local PACES = {
 };
 
 local frame, popup;
-local stepText, dots, backButton, nextButton, skipButton;
+local stepText, dots, backButton, nextButton, lessonButton, skipButton;
 local bodies = {};               -- [step] = Frame
 local paceButtons = {};          -- [i] = Button, in PACES order
 local courseButtons = {};        -- [i] = Button
 local courseIds = {};            -- [i] = the course the button stands for
 local coursePrev, courseNext, coursePageText, courseEmpty;
-local tryButton;
 local step = 1;
 local coursePage = 1;
-local waiting = false;           -- to come (back) on screen when the fight or the sample is over
-local tried = false;
+local waiting = false;           -- to come (back) on screen when the fight or the question is over
 
 local function Whole(number)
 	return ("%d"):format(math.floor((tonumber(number) or 0) + 0.0001));
@@ -62,7 +82,31 @@ local function Saved()
 	return ns.db and ns.db.settings;
 end
 
--- Step 1: pace ---------------------------------------------------------------------------
+-- Step 1: how it works -------------------------------------------------------------------
+
+local function BuildAbout(body)
+	local above;
+	for i = 1, #ABOUT do
+		local heading = Theme.Label(body, "GameFontNormal", INNER);
+		if above then
+			heading:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -12);
+		else
+			heading:SetPoint("TOPLEFT", 0, 0);
+		end
+		heading:SetJustifyH("LEFT");
+		heading:SetMaxLines(1);
+		heading:SetTextColor(Theme.Color("gold"));
+		heading:SetText(ABOUT[i].title);
+		local text = Theme.Label(body, "GameFontHighlight", INNER);
+		text:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -4);
+		text:SetJustifyH("LEFT");
+		text:SetMaxLines(5);
+		text:SetText(ABOUT[i].text);
+		above = text;
+	end
+end
+
+-- Step 2: pace ---------------------------------------------------------------------------
 
 local function ChoosePace(id)
 	local settings = Saved();
@@ -113,7 +157,7 @@ local function FillPace()
 	end
 end
 
--- Step 2: course -------------------------------------------------------------------------
+-- Step 3: course and first lesson --------------------------------------------------------
 
 local function CoursePages(count)
 	return math.max(1, math.ceil(count / COURSE_ROWS));
@@ -122,7 +166,7 @@ end
 local function BuildCourse(body)
 	local prompt = Theme.Label(body, "GameFontHighlight", INNER);
 	prompt:SetPoint("TOP", 0, 0);
-	prompt:SetText(L["Which course do you want to study?"]);
+	prompt:SetText(L["Choose a course, then take its first lesson."]);
 	for i = 1, COURSE_ROWS do
 		local index = i;
 		local button = Theme.Option(body, ("SkrongleSetupCourse%d"):format(i), INNER, 30);
@@ -131,7 +175,7 @@ local function BuildCourse(body)
 			if courseIds[index] then
 				ns.Settings.Set("activeCourse", courseIds[index]);
 				Setup.Refresh();
-				popup.Aim(nextButton);
+				popup.Aim(lessonButton);
 			end
 		end);
 		courseButtons[i] = button;
@@ -221,11 +265,33 @@ local function ActiveCourseButton()
 	return courseButtons[1];
 end
 
--- Step 3: try it -------------------------------------------------------------------------
+-- What the lesson button would do for the active course, as the status
+-- window words it. On a first run that is the first lesson; after
+-- "/skrongle setup" on a course already begun it may be another.
+local function LessonLabel()
+	local course = ns.Course.Active();
+	local summary = course and ns.Summary.Course(course.id, ns.Now()) or nil;
+	if not summary then
+		return L["Start your first lesson"], false;
+	elseif summary.resume then
+		return L["Continue lesson"], true;
+	elseif summary.retryLesson then
+		return L["Repeat lesson"], true;
+	elseif not summary.nextLesson then
+		return L["All lessons taught"], false;
+	end
+	local first = ns.Course.Lessons(course.id)[1];
+	if first and first.id == summary.nextLesson.id then
+		return L["Start your first lesson"], true;
+	end
+	return L["Next lesson"], true;
+end
+
+-- Waiting --------------------------------------------------------------------------------
 
 local Appear;                    -- defined below
 
--- Looks again every quarter second until the setup may be on screen.
+-- Looks again every quarter second until the introduction may be on screen.
 local function Wait()
 	if waiting then
 		return;
@@ -236,76 +302,51 @@ local function Wait()
 			return;
 		end
 		if ns.InCombat() or ns.Window.IsOpen() then
-			C_Timer.After(WINDOW_POLL, Look);
+			C_Timer.After(WAIT_POLL, Look);
 			return;
 		end
 		waiting = false;
 		Appear();
 	end
-	C_Timer.After(WINDOW_POLL, Look);
-end
-
-local function Try()
-	if ns.InCombat() then
-		return;
-	end
-	-- The sample takes the middle of the screen: step aside until it is done.
-	Setup.Hide();
-	if ns.Window.Test() then
-		tried = true;
-		Wait();
-	else
-		Appear();
-	end
-end
-
-local function BuildTry(body)
-	local prompt = Theme.Label(body, "GameFontHighlight", INNER);
-	prompt:SetPoint("TOP", 0, 0);
-	prompt:SetText(L["Here is what a question looks like."]);
-	tryButton = Theme.Button(body, "SkrongleSetupTryButton", 200, 24);
-	tryButton:SetPoint("TOP", 0, -44);
-	tryButton:SetText(L["Try one"]);
-	tryButton:SetScript("OnClick", Try);
-	local quiet = Theme.Label(body, "GameFontHighlightSmall", INNER);
-	quiet:SetPoint("TOP", tryButton, "BOTTOM", 0, -10);
-	quiet:SetTextColor(Theme.Color("muted"));
-	quiet:SetText(L["Nothing you answer here is recorded."]);
-	local note = Theme.Label(body, "GameFontHighlightSmall", INNER);
-	note:SetPoint("BOTTOM", 0, 0);
-	note:SetMaxLines(3);
-	note:SetTextColor(Theme.Color("muted"));
-	-- luacheck: push ignore 631
-	note:SetText(L["Open Skrongle any time from the addon list by the minimap, or by typing /skrongle. Everything you chose here can be changed in its settings."]);
-	-- luacheck: pop
+	C_Timer.After(WAIT_POLL, Look);
 end
 
 -- The frame ------------------------------------------------------------------------------
 
-local function Finish(openPanel)
+-- Closes the introduction for good: it does not come back after a fight.
+local function Finish()
 	local settings = Saved();
 	if settings then
 		settings.setupDone = true;
 	end
 	waiting = false;
 	Setup.Hide();
-	if openPanel then
-		ns.Panel.Show();
+end
+
+-- The introduction makes way for the lesson, and comes back when there was
+-- none to show (a restriction other than a fight: Lesson.Command says so).
+local function TakeLesson()
+	if ns.InCombat() then
+		return;
+	end
+	Finish();
+	if not ns.Lesson.Command() and not ns.Window.IsOpen() then
+		Appear();
 	end
 end
 
 local function Go(to)
 	step = math.max(1, math.min(STEPS, to));
-	if step == 2 then
+	if step == 3 then
 		coursePage = ActiveCoursePage();
 	end
 	Setup.Refresh();
 	if step == 1 then
-		popup.Aim(Saved().pace == "committed" and paceButtons[2] or paceButtons[1]);
+		popup.Aim(nextButton);
 	elseif step == 2 then
-		popup.Aim(ActiveCourseButton());
+		popup.Aim(Saved().pace == "committed" and paceButtons[2] or paceButtons[1]);
 	else
-		popup.Aim(tried and nextButton or tryButton);
+		popup.Aim(ActiveCourseButton());
 	end
 end
 
@@ -328,10 +369,10 @@ local function Build()
 	dots = Theme.Dots(frame);
 	dots:SetPoint("TOP", 0, -56);
 
-	local builders = { BuildPace, BuildCourse, BuildTry };
+	local builders = { BuildAbout, BuildPace, BuildCourse };
 	for i = 1, STEPS do
 		local body = CreateFrame("Frame", nil, frame);
-		body:SetSize(INNER, 216);
+		body:SetSize(INNER, BODY_HEIGHT);
 		body:SetPoint("TOP", 0, -84);
 		body:Hide();
 		builders[i](body);
@@ -339,13 +380,13 @@ local function Build()
 	end
 
 	-- The controller's B button presses a button with "CloseButton" in its name.
+	-- It reads "Skip" on the first two steps and "Later" beside the lesson button.
 	local function Skip()
-		Finish(false);
-		ns.Print(L["setup skipped. Type /skrongle to open Skrongle."]);
+		Finish();
+		ns.Print(L["type /skrongle lesson when you want a lesson, or /skrongle setup to see the introduction again."]);
 	end
-	skipButton = Theme.Button(frame, "SkrongleSetupCloseButton", 110, 22);
+	skipButton = Theme.Button(frame, "SkrongleSetupCloseButton", 90, 22);
 	skipButton:SetPoint("BOTTOMLEFT", 24, 20);
-	skipButton:SetText(L["Skip setup"]);
 	skipButton:SetScript("OnClick", Skip);
 	-- The X of every game window does the same.
 	local exitButton = Theme.CloseButton(frame, "SkrongleSetupExitButton");
@@ -353,23 +394,28 @@ local function Build()
 
 	nextButton = Theme.Button(frame, "SkrongleSetupNextButton", 110, 22);
 	nextButton:SetPoint("BOTTOMRIGHT", -24, 20);
+	nextButton:SetText(L["Next"]);
 	nextButton:SetScript("OnClick", function()
-		if step >= STEPS then
-			Finish(true);
-		else
-			Go(step + 1);
-		end
+		Go(step + 1);
 	end);
 
+	-- Takes the place of Next on the last step.
+	lessonButton = Theme.Button(frame, "SkrongleSetupLessonButton", 190, 22);
+	lessonButton:SetPoint("BOTTOMRIGHT", -24, 20);
+	lessonButton:SetScript("OnClick", TakeLesson);
+
+	-- To the left of whichever of the two is shown (Setup.Refresh).
 	backButton = Theme.Button(frame, "SkrongleSetupBackButton", 90, 22);
-	backButton:SetPoint("RIGHT", nextButton, "LEFT", -10, 0);
 	backButton:SetText(L["Back"]);
 	backButton:SetScript("OnClick", function()
 		Go(step - 1);
 	end);
 
 	popup = ns.Panel.Popup(frame, Skip, function()
-		return nextButton;
+		if step < STEPS then
+			return nextButton;
+		end
+		return lessonButton:IsEnabled() and lessonButton or ActiveCourseButton();
 	end);
 end
 
@@ -389,13 +435,21 @@ function Setup.Refresh()
 	for i = 1, STEPS do
 		bodies[i]:SetShown(i == step);
 	end
-	if step == 1 then
+	local last = step >= STEPS;
+	if step == 2 then
 		FillPace();
-	elseif step == 2 then
+	elseif last then
 		FillCourse();
+		local text, can = LessonLabel();
+		lessonButton:SetText(text);
+		lessonButton:SetEnabled(can);
 	end
+	skipButton:SetText(last and L["Later"] or L["Skip"]);
+	nextButton:SetShown(not last);
+	lessonButton:SetShown(last);
 	backButton:SetShown(step > 1);
-	nextButton:SetText(step >= STEPS and L["Finish"] or L["Next"]);
+	backButton:ClearAllPoints();
+	backButton:SetPoint("RIGHT", last and lessonButton or nextButton, "LEFT", -10, 0);
 	if popup and frame:IsShown() then
 		popup.Update();
 	end
@@ -408,7 +462,8 @@ function Setup.Hide()
 	end
 end
 
--- Puts the setup on screen at the step it was on; waits when it may not be.
+-- Puts the introduction on screen at the step it was on; waits when it may
+-- not be. Once it is there it has been shown: no login brings it again.
 Appear = function()
 	if not ns.db then
 		return;
@@ -425,16 +480,18 @@ Appear = function()
 		frame:Raise();
 		popup.Shown();
 	end
+	Saved().setupDone = true;
 	Go(step);
 end;
 
 function Setup.Show()
-	step, tried = 1, false;
+	step = 1;
 	Appear();
 end
 
 -- Events ---------------------------------------------------------------------------------
 
+-- The first login only: setupDone is saved with the settings.
 ns.On("PLAYER_LOGIN", function()
 	local settings = Saved();
 	if type(settings) ~= "table" or settings.setupDone then

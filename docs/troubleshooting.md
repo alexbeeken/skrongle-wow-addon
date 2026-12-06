@@ -12,7 +12,7 @@ If nothing here helps, [report a bug](https://github.com/alexbeeken/skrongle-wow
 | The addon list marks Skrongle as out of date. | The game was patched and its interface number is newer than the addon's. | Look for a newer Skrongle. Until there is one, allow out-of-date addons in the addon list. |
 | Chat says "Your saved data comes from a newer version of Skrongle. Update the addon." | You installed an older Skrongle over data written by a newer one. | Install the newest Skrongle. |
 | Chat says "settings page unavailable, use /skrongle set". | Skrongle could not add its page to the game's Settings window. | Every setting still works from chat: `/skrongle set` lists them. Please report it. |
-| The setup window did not appear. | It appears once, a few seconds after your first login, and waits while you are in combat. If it was closed or skipped, it does not come back by itself. | Type `/skrongle setup`. |
+| The introduction did not appear. | It appears once, a few seconds after your first login with the addon, and waits while you are in combat. Once it has been on screen it does not come back by itself, also not after a reload. | Type `/skrongle setup`. |
 
 ## Questions, lessons and nameplates
 

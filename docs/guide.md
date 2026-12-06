@@ -23,7 +23,9 @@ Contents:
 
 ### Pace
 
-The setup window asks how much Skrongle should ask of you. You can run it again with `/skrongle setup`.
+A few seconds after your first login with the addon, an introduction appears. It has three steps: how Skrongle works and where things are, a pace, and a course with a button that starts your first lesson. It appears by itself only that once, even if you close it half way or reload; `/skrongle setup` shows it again.
+
+The second step asks how much Skrongle should ask of you.
 
 | Pace | What it turns on |
 |---|---|
@@ -32,7 +34,7 @@ The setup window asks how much Skrongle should ask of you. You can run it again 
 
 A pace is a starting point. Choosing one switches all the NPC questions on or off together; you can then change each of them by itself in the settings.
 
-If you skip the setup, you get the defaults in the table below, which are the Casual pace.
+If you skip the introduction, you get the defaults in the table below, which are the Casual pace.
 
 ### Settings
 
@@ -212,7 +214,7 @@ It also has three switches:
 
 ## Using your own courses from skrongle.com
 
-The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in courses: Adventurer's Spanish, and the full Spanish and French courses of skrongle.com (ids `spanish` and `french`). Choose one in the setup, in the settings, or with `/skrongle course <id>`.
+The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in courses: Adventurer's Spanish, and the full Spanish and French courses of skrongle.com (ids `spanish` and `french`). Choose one in the introduction, in the settings, or with `/skrongle course <id>`.
 
 The built-in Spanish and French courses need no account and no export, and nothing you do in them leaves your computer. If you later import your own copy of one of them from skrongle.com, your copy takes its place, with the progress the site holds, and from then on it syncs like any imported course. Progress you made in the built-in copy is not carried over to the site.
 
@@ -319,7 +321,7 @@ It is worth using now and then in a long session: if the game crashes, everythin
 Skrongle's windows work with the game's controller cursor.
 
 - Move between buttons with the d-pad or the stick. A presses the button under the cursor.
-- B presses **Leave** in a question, and closes the panel, the setup window and the flight offer.
+- B presses **Leave** in a question, and closes the panel, the introduction and the flight offer.
 - There is no on-screen keyboard an addon can open. For a typed answer, Skrongle offers up to six answer tiles and you pick one. If it cannot make tiles for a question, it shows the text box after all.
 - While a question covers an NPC's window, the cursor stays inside the question.
 - The settings page uses the game's own controls: press a checkbox, step a slider or the course list with left and right.

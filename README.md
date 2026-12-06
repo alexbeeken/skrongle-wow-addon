@@ -31,13 +31,13 @@ In a clone the game's addon list shows the version as `@project-version@`. That 
 
 ## First five minutes
 
-1. Log in. A few seconds later the setup window appears.
-2. Pick a pace. **Casual** shows words on enemy nameplates and offers a lesson when you fly. **Committed** also asks a question before vendors, trainers, the auction house, flight masters and other NPCs.
-3. Pick a course. A new install has three: Adventurer's Spanish (five short lessons), Spanish and French (the full courses from skrongle.com).
-4. Press **Try one** to see a sample question. Nothing you answer there is recorded.
-5. Take a flight path. Skrongle offers your first lesson; press **Start**. If you land before the end, the lesson is paused and offered again on your next flight.
+1. Log in. A few seconds later the introduction appears. It does so once, at your first login with the addon; `/skrongle setup` shows it again.
+2. Read its first page: how Skrongle works and where things are.
+3. Pick a pace. **Casual** shows words on enemy nameplates and offers a lesson when you fly. **Committed** also asks a question before vendors, trainers, the auction house, flight masters and other NPCs.
+4. Pick a course. A new install has three: Adventurer's Spanish (five short lessons), Spanish and French (the full courses from skrongle.com).
+5. Press **Start your first lesson**. If you leave before the end, the lesson is paused and you can continue it later. **Later** closes the introduction without a lesson.
 
-Questions at NPCs and words on nameplates use the lessons you have finished. Before you have finished any, they come from the first lesson of the course. You do not have to fly to take a lesson: type `/skrongle lesson`.
+Questions at NPCs and words on nameplates use the lessons you have finished. Before you have finished any, they come from the first lesson of the course. For your next lesson, click the Skrongle badge on the minimap and press the lesson button, take a flight path and press **Start** on the offer, or type `/skrongle lesson`.
 
 ## Your own courses
 
@@ -49,7 +49,7 @@ Skrongle can load the courses you study on skrongle.com and send your answers ba
 | --- | --- |
 | `Skrongle.toc` | The addon's table of contents: interface number, saved variables and load order. |
 | `Core/` | Courses, progress, the answer journal, picking and grading questions. No frames. |
-| `UI/` | The exercise window, the main panel, settings, first-run setup and the import guide. |
+| `UI/` | The exercise window, the main panel, settings, the introduction at first login and the import guide. |
 | `World/` | Where the game meets the course: NPC questions, flight lessons, nameplate words. |
 | `Locale/` | Every string the addon shows, in one table. English only for now. |
 | `Demo/` | The built-in sampler course, Adventurer's Spanish. |
