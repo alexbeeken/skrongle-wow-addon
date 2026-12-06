@@ -8,7 +8,7 @@ Nothing on this page has been checked in the game yet. The parts that depend on 
 
 | | |
 |---|---|
-| Text size | One setting, **Text size**, from 80% to 160% in steps of 10 (Settings, or `/skrongle set textsize 130`). It scales the main panel, the first-run setup, the exercise window, the flight offer and the words on nameplates. Buttons and panels grow with their text. |
+| Text size | One setting, **Text size**, from 80% to 160% in steps of 10 (Settings, or `/skrongle set textsize 130`). It scales the main panel, the introduction, the exercise window, the flight offer and the words on nameplates. Buttons and panels grow with their text. |
 | Right and wrong | Never shown by colour alone. A right answer has a tick, a wrong one a cross, and the text of a wrong button is struck through. The feedback line says "Correct" or "Not quite" in words. |
 | Other states | Each lesson state in the panel has its own shape as well as its own word (see below). Warnings start with `!`, errors with `!!`. |
 | Look | The windows are drawn with the game's own window art, buttons and fonts, so they follow whatever the game ships. |
@@ -23,7 +23,7 @@ Nothing on this page has been checked in the game yet. The parts that depend on 
 | Surface | How it follows the setting |
 |---|---|
 | Main panel | Scaled as a whole. If the scaled panel would not fit the screen it is scaled down until it does. |
-| First-run setup | Same as the panel. |
+| Introduction | Same as the panel. |
 | Import instructions | Same as the panel. |
 | Exercise window, standalone | Scaled as a whole, 80% to 160%, except the course title in the title bar, which stays at the game's size for window titles. |
 | Exercise window over an NPC window | Scaled, but never larger than the NPC window it covers, and never below 60%. On a small NPC window the largest sizes look the same. |
@@ -107,6 +107,15 @@ With a keyboard and mouse a typed answer uses a text box (`SkrongleAnswerEditBox
 | Start or Continue | `SkrongleFlightOfferStartButton` | Opens the lesson or review in the exercise window. The cursor starts here. |
 | Not now (B) | `SkrongleFlightOfferCloseButton` | Closes the offer. It also goes away by itself after 20 seconds. |
 
+### "No more questions" notice at an NPC (`SkrongleFlightOffer`)
+
+Shown in the frame of the flight offer, at the top of the screen, when an NPC that would have asked has nothing to ask. It does not cover the NPC's window.
+
+| Button | Name | Does |
+|---|---|---|
+| Take your first lesson, Next lesson, Continue lesson or Repeat lesson | `SkrongleFlightOfferStartButton` | Starts, continues or repeats a lesson in the exercise window. The NPC's window stays open. The cursor starts here. Not shown when every lesson has been taken. |
+| Not now (B); Close (B) when there is no lesson button | `SkrongleFlightOfferCloseButton` | Closes the notice. It also goes away by itself after 20 seconds and when a fight starts. |
+
 ### Lesson summary
 
 A card in the exercise window: "Lesson passed" or "Not passed yet", with the numbers. Got it (`SkrongleCardNextButton`) or Leave (B) closes it.
@@ -123,17 +132,17 @@ A card in the exercise window: "Lesson passed" or "Not passed yet", with the num
 | Reload, Cancel | `SkronglePanelReloadButton`, `SkronglePanelCancelReloadButton` | The answer to that question. |
 | X (B) | `SkronglePanelCloseButton` | Closes the panel. |
 
-### First-run setup (`SkrongleSetup`)
+### Introduction (`SkrongleSetup`)
 
 | Button | Name | Does |
 |---|---|---|
-| Casual, Committed | `SkrongleSetupPace1`, `SkrongleSetupPace2` | Step 1. |
-| one per course | `SkrongleSetupCourse1` … `SkrongleSetupCourse4` | Step 2. |
-| Page arrows | `SkrongleSetupCoursePrevButton`, `SkrongleSetupCourseNextButton` | Step 2, with more than four courses. |
-| Try one | `SkrongleSetupTryButton` | Step 3: a sample question. |
-| Back, Next / Finish | `SkrongleSetupBackButton`, `SkrongleSetupNextButton` | |
-| Skip setup (B) | `SkrongleSetupCloseButton` | Ends the setup and keeps what was chosen. |
-| X | `SkrongleSetupExitButton` | The same as Skip setup. |
+| Casual, Committed | `SkrongleSetupPace1`, `SkrongleSetupPace2` | Step 2. |
+| one per course | `SkrongleSetupCourse1` … `SkrongleSetupCourse4` | Step 3. |
+| Page arrows | `SkrongleSetupCoursePrevButton`, `SkrongleSetupCourseNextButton` | Step 3, with more than four courses. |
+| Start your first lesson | `SkrongleSetupLessonButton` | Step 3, in the place of Next: closes the introduction and starts the lesson. Reads Continue lesson, Repeat lesson or Next lesson when the course is already begun. |
+| Back, Next | `SkrongleSetupBackButton`, `SkrongleSetupNextButton` | Step 1, the page of text, has only Next and Skip. |
+| Skip / Later (B) | `SkrongleSetupCloseButton` | Closes the introduction and keeps what was chosen. Reads Later on step 3. |
+| X | `SkrongleSetupExitButton` | The same as Skip. |
 
 ### Import instructions (`SkrongleGuide`)
 

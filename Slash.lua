@@ -37,7 +37,7 @@ local HELP = {
 	L["/skrongle sync - whether your answers have reached skrongle.com"],
 	L["/skrongle settings - open the settings page"],
 	L["/skrongle set - list every setting; /skrongle set <name> <value> changes one"],
-	L["/skrongle setup - run the first-time setup again"],
+	L["/skrongle setup - show the introduction again"],
 	L["/skrongle import - how to bring in a course from skrongle.com; /skrongle import paste opens the box to paste it into"],
 	L["/skrongle test - show an exercise from your course now (nothing is recorded)"],
 	L["/skrongle test <kind> - show one kind of exercise, for example: /skrongle test card"],

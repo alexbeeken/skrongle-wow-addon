@@ -23,7 +23,9 @@ Contents:
 
 ### Pace
 
-The setup window asks how much Skrongle should ask of you. You can run it again with `/skrongle setup`.
+A few seconds after your first login with the addon, an introduction appears. It has three steps: how Skrongle works and where things are, a pace, and a course with a button that starts your first lesson. It appears by itself only that once, even if you close it half way or reload; `/skrongle setup` shows it again.
+
+The second step asks how much Skrongle should ask of you.
 
 | Pace | What it turns on |
 |---|---|
@@ -32,7 +34,7 @@ The setup window asks how much Skrongle should ask of you. You can run it again 
 
 A pace is a starting point. Choosing one switches all the NPC questions on or off together; you can then change each of them by itself in the settings.
 
-If you skip the setup, you get the defaults in the table below, which are the Casual pace.
+If you skip the introduction, you get the defaults in the table below, which are the Casual pace.
 
 ### Settings
 
@@ -101,10 +103,12 @@ How it goes:
 - Nothing is asked in combat. If a fight starts while a question is open, it closes, nothing is recorded, and the NPC's window stays usable.
 - Nothing is asked while you are dead or a ghost. The spirit healer never makes you wait.
 - One NPC often shows two windows in a row: an innkeeper talks and then opens the shop, and handing in a quest shows two. One round covers the same NPC for two minutes.
-- Questions come from the lessons you have finished, and each lesson you finish joins them at once. Before you have finished any, they come from the first lesson of the course.
+- Questions are for review only. They come from the lessons you have finished, and each lesson you finish joins them at once. Nothing is asked that a lesson has not taught you first.
+- Before you have finished your first lesson there is nothing to ask. The NPC's window opens as usual, and a small notice appears at the top of the screen: "You have no more questions left. Complete a new lesson to get more questions." Press **Take your first lesson** to start the lesson there and then, or **Not now**. The NPC's window stays open and usable the whole time.
 - Flashcards are never used here, since you grade them yourself.
 - A question you have answered right three times is not asked again, at NPCs or in a review. Answers given in a lesson count too. A lesson still shows its own questions when you take or repeat it.
-- When every question from your lessons has been answered right three times, NPCs ask nothing and chat says: "you have no more questions left. Complete a new lesson to get more questions." Resetting your progress brings the questions back.
+- When every question from your lessons has been answered right three times, NPCs ask nothing and the same notice appears. Its button then reads **Next lesson**, **Continue lesson** or **Repeat lesson**, like the lesson button of the panel; when every lesson has been taken there is only **Close**. Resetting your progress brings the questions back.
+- The notice never covers the NPC's window. It goes away by itself after 20 seconds and when a fight starts, it is not shown in combat or while a lesson or review is open, and it appears at most once every two minutes. Chat says the same sentence once, until there are questions again.
 
 Mailboxes are never gated. A kind of NPC that opens no window of its own in the game has nothing for the question to cover, and is not gated either.
 
@@ -118,7 +122,13 @@ When you take a flight path, a small offer appears at the top of the screen. It 
 
 Press **Start** (or **Continue**) to begin, or **Not now**. The offer goes away by itself after 20 seconds. Skrongle times each flight, so from the second time you fly a route the offer also says about how long the flight is.
 
-A lesson is a few teaching cards followed by mixed exercises. At the end you see how many answers were right and whether the lesson is passed.
+A lesson teaches first and asks afterwards. Nothing is asked before a card in the same lesson has shown it:
+
+- Every rule of the lesson gets a teaching card. No question or rule game comes before the last of them.
+- New words come on word cards, two or three at a time, each with its meaning and an example. A word exercise follows each word card and uses only words you have been shown so far.
+- A question about a word is asked only after that word's card.
+
+A lesson from the bundled courses is 19 to 24 steps: about four rule cards, four or five word cards with their exercises, up to six rule games and four questions. A lesson with more words than fit introduces the first fifteen or so and asks only about those. At the end you see how many answers were right and whether the lesson is passed.
 
 ### Pausing and resuming
 
@@ -136,7 +146,7 @@ To stop the offers, switch off **Offer lessons on flights**.
 
 Each enemy nameplate carries one word from your course under it. Target the enemy and the label also shows what the word means.
 
-- Words come from lessons you have finished: first the words that are due for review, then the other words you have collected, then the rest of those lessons' vocabulary. Before you have finished a lesson, they come from the first lesson of the course.
+- Words come from lessons you have finished: first the words that are due for review, then the other words you have collected, then the rest of those lessons' vocabulary. Before you have finished a lesson, they come from the first lesson of the course: a nameplate shows a word together with its meaning, so it introduces the word and asks nothing.
 - This is for exposure only. Nothing is asked, graded or recorded.
 - Only enemies you can attack get a word. Friendly units do not.
 - The game's enemy nameplates must be switched on; Skrongle adds to them and does not make its own.
@@ -174,7 +184,7 @@ A lesson is made of teaching cards and ten kinds of exercise. A teaching card as
 
 | Exercise | What you do |
 |---|---|
-| Teaching card | Read a short rule with an example, then press **Got it**. |
+| Teaching card | Read a short rule with an example, or two or three new words with their meanings and examples, then press **Got it**. |
 | Pick one | Choose the right answer from up to six options. |
 | True or false | Decide whether a statement is right. |
 | Typed answer | Type the answer and press **Check** or Enter. Buttons under the box type the accented letters and marks of the course's language (á, ñ, ¿ and so on for Spanish). A course can list its own; otherwise they follow the language the course is in. Capital letters, extra spaces and punctuation at the ends do not matter. Accents do: an answer that is right apart from its accents is marked wrong, with the note "Check the accents." |
@@ -212,7 +222,9 @@ It also has three switches:
 
 ## Using your own courses from skrongle.com
 
-The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in course.
+The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in courses: Adventurer's Spanish, and the full Spanish and French courses of skrongle.com (ids `spanish` and `french`). Choose one in the introduction, in the settings, or with `/skrongle course <id>`.
+
+The built-in Spanish and French courses need no account and no export, and nothing you do in them leaves your computer. If you later import your own copy of one of them from skrongle.com, your copy takes its place, with the progress the site holds, and from then on it syncs like any imported course. Progress you made in the built-in copy is not carried over to the site.
 
 > **skrongle.com has a waiting list for new accounts.** To be moved to the front of the line, send the addon's author a message on CurseForge.
 
@@ -288,7 +300,7 @@ The bottom of the panel has a **Sync** section for the active course. `/skrongle
 
 | Line | What it means |
 |---|---|
-| This course lives on this computer only. | The course is the built-in one. It is never sent anywhere. |
+| This course lives on this computer only. | The course is a built-in one. It is never sent anywhere. |
 | 3 answers waiting to sync. | This many answers were given in the game. They wait here until the sync tool is published. |
 | Course updated today. / Course updated 3 days ago. | When this course was last exported from the site. |
 | ! Course updated 8 days ago. Export it from skrongle.com and import it again to refresh it. | The course in the game is a week old or more. Changes you made on the site since then are not in the game. |
@@ -317,7 +329,7 @@ It is worth using now and then in a long session: if the game crashes, everythin
 Skrongle's windows work with the game's controller cursor.
 
 - Move between buttons with the d-pad or the stick. A presses the button under the cursor.
-- B presses **Leave** in a question, and closes the panel, the setup window and the flight offer.
+- B presses **Leave** in a question, and closes the panel, the introduction, the flight offer and the "no more questions" notice.
 - There is no on-screen keyboard an addon can open. For a typed answer, Skrongle offers up to six answer tiles and you pick one. If it cannot make tiles for a question, it shows the text box after all.
 - While a question covers an NPC's window, the cursor stays inside the question.
 - The settings page uses the game's own controls: press a checkbox, step a slider or the course list with left and right.
@@ -332,7 +344,7 @@ Skrongle keeps its data on your computer in one file inside the game folder:
 |---|---|---|
 | `WTF/Account/<ACCOUNT>/SavedVariables/Skrongle.lua` | Your settings, the courses you imported (lesson text, questions, vocabulary, and your progress as the site had it at the export), your progress in the game, the answers you gave (the lesson, the question, what you answered, whether it was right, and when), how long your flights took, and a random id for this install. | The game, when you reload, log out or quit. |
 
-The built-in course is part of the addon itself, in `Interface/AddOns/Skrongle/`.
+The built-in courses are part of the addon itself, in `Interface/AddOns/Skrongle/`.
 
 - **Nothing leaves your computer.** The addon cannot use the network, and nothing else sends its data anywhere.
 - **Your skrongle.com token is never in the game.** The addon never sees it. An export does not contain it either.
