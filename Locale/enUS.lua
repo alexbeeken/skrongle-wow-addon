@@ -80,6 +80,7 @@ local KEYS = {
 	"Test",
 	-- UI/Exercises/Card.lua
 	"Got it",
+	"New words",
 	-- UI/Exercises/Text.lua
 	"Hint",
 	"Check",
