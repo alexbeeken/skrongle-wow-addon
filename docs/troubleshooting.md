@@ -42,7 +42,7 @@ If nothing here helps, [report a bug](https://github.com/alexbeeken/skrongle-wow
 | The course shows but is old. | The game has the course as it was when you exported it. | Export it again and import it again. |
 | My answers are not on the site. | Nothing sends them yet. Answers you give in the game stay on this computer until the sync tool is published. | Expected for now. |
 | "N answers waiting to sync." never goes down. | The same. | Expected for now. |
-| The panel says "This course lives on this computer only." | The active course is the built-in one. It is never synced. | Expected. Switch course with `/skrongle course <id>` if you meant to study another. |
+| The panel says "This course lives on this computer only." | The active course is a built-in one. Built-in courses are never synced. | Expected. Switch course with `/skrongle course <id>` if you meant to study another. |
 | "The answer log is nearly full" or "is full". | The game holds at most 5,000 answers that are waiting to be sent, and nothing sends them yet. | Nothing is lost in the game as long as you do not import the course again. If you do, answers given after the log filled are not applied on top. |
 | I lost progress after a crash. | The game writes saved data only on `/reload`, logout or a normal quit. Whatever you answered since then was only in memory. | Nothing can bring it back. In long sessions, use **Save progress now** in the panel or type `/reload` now and then. |
 | My progress in a course went back after `/skrongle reset`. | For a course from skrongle.com, reset erases only what is on this computer. The site's progress returns with the course. | Expected. |

@@ -1,7 +1,11 @@
 -- Course.lua: receives courses and answers questions about them.
 --
--- Course files (the Skrongle_Courses addon and the bundled demo) call
--- Skrongle.RegisterCourse and Skrongle.RegisterLesson. Those files may have
+-- Course files (the Skrongle_Courses addon, the bundled demo and the bundled
+-- courses under Courses/) call Skrongle.RegisterCourse and
+-- Skrongle.RegisterLesson. A course from the site (a course pack or an import)
+-- with the id of a bundled one replaces it: the player's own copy, with their
+-- progress and their sync, is the one in use. The bundled files load first,
+-- so the replacement always arrives second. Those files may have
 -- been written by a stranger, so nothing they pass is trusted: every value is
 -- type-checked, copied into a new table and capped in size, and every
 -- displayable string goes through ns.Text.Sanitize exactly once, here. Text
@@ -220,7 +224,8 @@ local function AddCourse(def)
 	if type(id) ~= "string" or #id > MAX_COURSE_ID or not id:find("^[a-z0-9%-]+$") then
 		return false, Problem(L["A course has an invalid id."]);
 	end
-	if courses[id] then
+	local replaces = courses[id] ~= nil and courses[id].source == "bundled" and def.source == "site";
+	if courses[id] and not replaces then
 		return false, Problem((L["The course \"%s\" is installed twice. The second copy was ignored."]):format(id));
 	end
 
@@ -265,7 +270,13 @@ local function AddCourse(def)
 	course.lessonOrder = {};
 
 	courses[id] = course;
-	order[#order + 1] = id;
+	if replaces then
+		-- The bundled copy and its lessons go; the course keeps its place in the list.
+		overLimit[id] = nil;
+		ns.Debug.loadMs[id] = nil;
+	else
+		order[#order + 1] = id;
+	end
 	unitTitles[id] = titles;
 	questionIndex[id] = { questions = {}, lessons = {}, upTo = 0 };
 	scriptScans[id] = 0;

@@ -2,6 +2,11 @@
 
 The newest version is at the top. Each release has a `## <version>` heading that is the git tag without its leading `v`. CurseForge shows this whole file as the changelog of every packaged file.
 
+## 0.9.0-beta4
+
+- skrongle.com's Spanish and French courses come with the addon: 101 and 75 lessons, with no account and no export. Choose one in the setup, in the settings or with `/skrongle course spanish` or `/skrongle course french`. Adventurer's Spanish stays as a short sampler.
+- If you import your own copy of Spanish or French from skrongle.com, it replaces the built-in one, with the progress the site holds and with sync.
+
 ## 0.9.0-beta3
 
 - The status window (click the badge on the minimap) has a lesson button: **Next lesson**, **Continue lesson** or **Repeat lesson**. Take a lesson where you stand, without a flight.

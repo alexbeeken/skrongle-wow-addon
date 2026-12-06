@@ -212,7 +212,9 @@ It also has three switches:
 
 ## Using your own courses from skrongle.com
 
-The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in course.
+The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in courses: Adventurer's Spanish, and the full Spanish and French courses of skrongle.com (ids `spanish` and `french`). Choose one in the setup, in the settings, or with `/skrongle course <id>`.
+
+The built-in Spanish and French courses need no account and no export, and nothing you do in them leaves your computer. If you later import your own copy of one of them from skrongle.com, your copy takes its place, with the progress the site holds, and from then on it syncs like any imported course. Progress you made in the built-in copy is not carried over to the site.
 
 > **skrongle.com has a waiting list for new accounts.** To be moved to the front of the line, send the addon's author a message on CurseForge.
 
@@ -288,7 +290,7 @@ The bottom of the panel has a **Sync** section for the active course. `/skrongle
 
 | Line | What it means |
 |---|---|
-| This course lives on this computer only. | The course is the built-in one. It is never sent anywhere. |
+| This course lives on this computer only. | The course is a built-in one. It is never sent anywhere. |
 | 3 answers waiting to sync. | This many answers were given in the game. They wait here until the sync tool is published. |
 | Course updated today. / Course updated 3 days ago. | When this course was last exported from the site. |
 | ! Course updated 8 days ago. Export it from skrongle.com and import it again to refresh it. | The course in the game is a week old or more. Changes you made on the site since then are not in the game. |
@@ -332,7 +334,7 @@ Skrongle keeps its data on your computer in one file inside the game folder:
 |---|---|---|
 | `WTF/Account/<ACCOUNT>/SavedVariables/Skrongle.lua` | Your settings, the courses you imported (lesson text, questions, vocabulary, and your progress as the site had it at the export), your progress in the game, the answers you gave (the lesson, the question, what you answered, whether it was right, and when), how long your flights took, and a random id for this install. | The game, when you reload, log out or quit. |
 
-The built-in course is part of the addon itself, in `Interface/AddOns/Skrongle/`.
+The built-in courses are part of the addon itself, in `Interface/AddOns/Skrongle/`.
 
 - **Nothing leaves your computer.** The addon cannot use the network, and nothing else sends its data anywhere.
 - **Your skrongle.com token is never in the game.** The addon never sees it. An export does not contain it either.
