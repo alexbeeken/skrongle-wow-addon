@@ -37,7 +37,7 @@ In a clone the game's addon list shows the version as `@project-version@`. That 
 4. Pick a course. A new install has three: Adventurer's Spanish (five short lessons), Spanish and French (the full courses from skrongle.com).
 5. Press **Start your first lesson**. If you leave before the end, the lesson is paused and you can continue it later. **Later** closes the introduction without a lesson.
 
-Questions at NPCs and words on nameplates use the lessons you have finished. Before you have finished any, they come from the first lesson of the course. For your next lesson, click the Skrongle badge on the minimap and press the lesson button, take a flight path and press **Start** on the offer, or type `/skrongle lesson`.
+Questions at NPCs are for review: they only come from lessons you have finished. Before your first lesson an NPC asks nothing, and a small notice offers the lesson instead (**Take your first lesson**). Words on nameplates use the lessons you have finished too, and the first lesson of the course until then. For your next lesson, click the Skrongle badge on the minimap and press the lesson button, take a flight path and press **Start** on the offer, or type `/skrongle lesson`.
 
 ## Your own courses
 
