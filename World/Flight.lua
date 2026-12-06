@@ -11,7 +11,9 @@
 --   ns.Flight.DurationText(flights, route) -> string|nil  pure
 --   ns.Flight.IsFlying() -> boolean
 --   ns.Flight.ShowOffer() -> boolean                      "/skrongle flight": the offer, on the ground too
---   ns.Flight.HideOffer()                                 takes the offer off the screen
+--   ns.Flight.HideOffer()                                 takes a flight offer off the screen
+--   ns.Flight.ShowNotice(notice) -> boolean               a notice in the same frame (World/Gate.lua)
+--   ns.Flight.HideNotice()                                takes a notice off the screen
 --
 -- Settings read: ns.db.settings.enabled and ns.db.settings.flightOffers.
 --
@@ -26,6 +28,13 @@
 --
 -- The offer is a frame of our own. Nothing is written onto it; its state is
 -- in the locals below.
+--
+-- The same frame shows a NOTICE for another module: a title, a line, and one
+-- or two buttons. The NPC gates use it to say that there is nothing left to
+-- ask and to offer a lesson. A notice is not a flight offer: it does not
+-- depend on the flightOffers setting, and it follows the same rules otherwise
+-- (never in combat, never over an open exercise, gone after 20 seconds). One
+-- thing is on screen at a time; the later one replaces the earlier.
 
 local addonName, ns = ...
 
@@ -43,6 +52,8 @@ local SUMMARY_BYTES = 60;
 local REVIEW_ITEMS = 10;
 local WIDTH, HEIGHT = 340, 112;   -- the dialog border takes about 11 px on every side
 local BUTTON_WIDTH, BUTTON_HEIGHT = 130, 22;
+local BUTTON_GAP = 12;
+local NOTICE_BUTTON_WIDTH = 170;  -- a notice's button says more: "Take your first lesson"
 
 -- Durations (pure) ---------------------------------------------------------------------
 
@@ -213,7 +224,7 @@ end
 -- The offer ----------------------------------------------------------------------------
 
 local frame, line1, line2, startButton, closeButton;
-local offer;                     -- what is offered while the frame is up: { action = fn }
+local offer;                     -- what is on screen while the frame is up: { action = fn, notice = true or nil }
 local offerToken = 0;            -- makes the 20 second timer of an older offer harmless
 local focusHeld = false;         -- the controller focus manager knows about the frame
 
@@ -239,7 +250,7 @@ local function TakeFocus()
 	if focusHeld and type(cursor) == "table" and type(cursor.RefreshButtonGroups) == "function"
 		and type(cursor.SetTargetButtonForFrame) == "function" then
 		pcall(cursor.RefreshButtonGroups, cursor, frame);
-		pcall(cursor.SetTargetButtonForFrame, cursor, frame, startButton);
+		pcall(cursor.SetTargetButtonForFrame, cursor, frame, startButton:IsShown() and startButton or closeButton);
 	end
 end
 
@@ -284,8 +295,8 @@ local function BuildFrame()
 	line2:SetMaxLines(2);
 	line2:SetTextColor(ns.Theme.Color("muted"));
 
+	-- The buttons are placed by Layout, every time the frame is shown.
 	startButton = ns.Theme.Button(frame, "SkrongleFlightOfferStartButton", BUTTON_WIDTH, BUTTON_HEIGHT);
-	startButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -6, 18);
 	startButton:SetScript("OnClick", function()
 		local action = offer and offer.action;
 		HideOffer();
@@ -296,9 +307,31 @@ local function BuildFrame()
 
 	-- The controller's B button presses a button with "CloseButton" in its name.
 	closeButton = ns.Theme.Button(frame, "SkrongleFlightOfferCloseButton", BUTTON_WIDTH, BUTTON_HEIGHT);
-	closeButton:SetPoint("BOTTOMLEFT", frame, "BOTTOM", 6, 18);
-	closeButton:SetText(L["Not now"]);
 	closeButton:SetScript("OnClick", HideOffer);
+end
+
+-- The two buttons side by side in the middle of the frame, or the close
+-- button alone when nothing is offered. A wider start button takes its room
+-- from the close button.
+local function Layout(chosen)
+	local closeWidth = BUTTON_WIDTH;
+	closeButton:ClearAllPoints();
+	if chosen.button then
+		local startWidth = chosen.buttonWidth or BUTTON_WIDTH;
+		closeWidth = math.min(BUTTON_WIDTH, WIDTH - 40 - BUTTON_GAP - startWidth);
+		local left = -(startWidth + BUTTON_GAP + closeWidth) / 2;
+		startButton:SetWidth(startWidth);
+		startButton:ClearAllPoints();
+		startButton:SetPoint("BOTTOMLEFT", frame, "BOTTOM", left, 18);
+		startButton:SetText(chosen.button);
+		startButton:Show();
+		closeButton:SetPoint("BOTTOMLEFT", frame, "BOTTOM", left + startWidth + BUTTON_GAP, 18);
+	else
+		startButton:Hide();
+		closeButton:SetPoint("BOTTOM", frame, "BOTTOM", 0, 18);
+	end
+	closeButton:SetWidth(closeWidth);
+	closeButton:SetText(chosen.close or L["Not now"]);
 end
 
 -- A review round ------------------------------------------------------------------------
@@ -400,15 +433,12 @@ local function Choose(route)
 	return nil;
 end
 
--- Shows the offer for `route` (nil: route unknown). False in combat (and the
--- other restrictions of ns.Restricted), while an exercise is on screen, or
--- when there is nothing to offer.
-local function Show(route)
+-- Puts `chosen` ({ line1, line2, button, action } and, for a notice, close,
+-- buttonWidth and notice) on screen in place of whatever was there. False in
+-- combat (and the other restrictions of ns.Restricted) and while an exercise
+-- is on screen.
+local function Present(chosen)
 	if ns.Restricted() or not ns.db or ns.Window.IsOpen() then
-		return false;
-	end
-	local ok, chosen = pcall(Choose, route);
-	if not ok or not chosen then
 		return false;
 	end
 	if not frame then
@@ -421,7 +451,7 @@ local function Show(route)
 	frame:SetScale(ns.Theme.TextScale());
 	line1:SetText(chosen.line1);
 	line2:SetText(chosen.line2);
-	startButton:SetText(chosen.button);
+	Layout(chosen);
 	frame:Show();
 	TakeFocus();
 	C_Timer.After(OFFER_SECONDS, function()
@@ -430,6 +460,19 @@ local function Show(route)
 		end
 	end);
 	return true;
+end
+
+-- Shows the offer for `route` (nil: route unknown). False when it may not be
+-- shown (see Present) or when there is nothing to offer.
+local function Show(route)
+	if ns.Restricted() or not ns.db or ns.Window.IsOpen() then
+		return false;
+	end
+	local ok, chosen = pcall(Choose, route);
+	if not ok or not chosen then
+		return false;
+	end
+	return Present(chosen);
 end
 
 -- "/skrongle flight": the offer as it would appear on a flight, wherever the
@@ -450,10 +493,41 @@ function Flight.ShowOffer()
 	return true;
 end
 
--- Takes an offer that is on screen away: the setting it depends on was
--- switched off (UI/Settings.lua). Does nothing when none is up.
+-- Takes a flight offer that is on screen away: the setting it depends on was
+-- switched off (UI/Settings.lua). Does nothing when none is up; a notice stays.
 function Flight.HideOffer()
-	if offer then
+	if offer and not offer.notice then
+		HideOffer();
+	end
+end
+
+-- A notice from another module, in the offer's frame:
+--   notice = { title = string, text = string (two lines at most),
+--              button = string or nil, action = function or nil }
+-- With a button, pressing it takes the notice away and runs `action` (not in
+-- combat), and the other button says "Not now". Without one there is only
+-- "Close". Returns false, and shows nothing, in combat (ns.Restricted) and
+-- while an exercise is on screen. A notice is not a window to answer: it
+-- covers nothing, and goes away by itself like the offer.
+function Flight.ShowNotice(notice)
+	if type(notice) ~= "table" or type(notice.text) ~= "string" then
+		return false;
+	end
+	local hasButton = type(notice.button) == "string" and type(notice.action) == "function";
+	return Present({
+		notice = true,
+		line1 = type(notice.title) == "string" and notice.title or "",
+		line2 = notice.text,
+		button = hasButton and notice.button or nil,
+		buttonWidth = NOTICE_BUTTON_WIDTH,
+		action = hasButton and notice.action or nil,
+		close = (not hasButton) and L["Close"] or nil,
+	});
+end
+
+-- Does nothing when no notice is up; a flight offer stays.
+function Flight.HideNotice()
+	if offer and offer.notice then
 		HideOffer();
 	end
 end

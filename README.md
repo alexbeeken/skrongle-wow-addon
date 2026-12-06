@@ -37,7 +37,7 @@ In a clone the game's addon list shows the version as `@project-version@`. That 
 4. Press **Try one** to see a sample question. Nothing you answer there is recorded.
 5. Take a flight path. Skrongle offers your first lesson; press **Start**. If you land before the end, the lesson is paused and offered again on your next flight.
 
-Questions at NPCs and words on nameplates use the lessons you have finished. Before you have finished any, they come from the first lesson of the course. You do not have to fly to take a lesson: type `/skrongle lesson`.
+Questions at NPCs are for review: they only come from lessons you have finished. Before your first lesson an NPC asks nothing, and a small notice offers the lesson instead (**Take your first lesson**). Words on nameplates use the lessons you have finished too, and the first lesson of the course until then. You do not have to fly to take a lesson: type `/skrongle lesson`.
 
 ## Your own courses
 

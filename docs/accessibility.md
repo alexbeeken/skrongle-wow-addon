@@ -107,6 +107,15 @@ With a keyboard and mouse a typed answer uses a text box (`SkrongleAnswerEditBox
 | Start or Continue | `SkrongleFlightOfferStartButton` | Opens the lesson or review in the exercise window. The cursor starts here. |
 | Not now (B) | `SkrongleFlightOfferCloseButton` | Closes the offer. It also goes away by itself after 20 seconds. |
 
+### "No more questions" notice at an NPC (`SkrongleFlightOffer`)
+
+Shown in the frame of the flight offer, at the top of the screen, when an NPC that would have asked has nothing to ask. It does not cover the NPC's window.
+
+| Button | Name | Does |
+|---|---|---|
+| Take your first lesson, Next lesson, Continue lesson or Repeat lesson | `SkrongleFlightOfferStartButton` | Starts, continues or repeats a lesson in the exercise window. The NPC's window stays open. The cursor starts here. Not shown when every lesson has been taken. |
+| Not now (B); Close (B) when there is no lesson button | `SkrongleFlightOfferCloseButton` | Closes the notice. It also goes away by itself after 20 seconds and when a fight starts. |
+
 ### Lesson summary
 
 A card in the exercise window: "Lesson passed" or "Not passed yet", with the numbers. Got it (`SkrongleCardNextButton`) or Leave (B) closes it.

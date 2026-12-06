@@ -284,8 +284,9 @@ local KEYS = {
 	"Click for your status. Right-click for lessons. Drag to move.",
 	-- World/Gate.lua
 	"Answer to continue",
-	"no questions yet. Type /skrongle lesson to learn your first lesson.",
 	"you have no more questions left. Complete a new lesson to get more questions.",
+	"You have no more questions left. Complete a new lesson to get more questions.",
+	"Take your first lesson",
 	-- World/Flight.lua
 	"about 1 minute",
 	"about %d minutes",

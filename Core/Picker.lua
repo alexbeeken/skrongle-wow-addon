@@ -82,9 +82,11 @@ end
 
 -- The prepared lessons the learner has been taught, in course order.
 -- With orFirst, a learner who has been taught nothing yet gets the first
--- lesson of the course that is not skipped: questions at NPCs and the words
--- on nameplates start there instead of waiting for a finished lesson. As soon
--- as one lesson is taught, the pool is the taught lessons only.
+-- lesson of the course that is not skipped. That is for the words on
+-- nameplates only, which show a word with its meaning: they introduce, and
+-- may start before a finished lesson. Nothing that asks a question may pass
+-- orFirst: every question is a review of something taught (Picker.Next never
+-- does). As soon as one lesson is taught, the pool is the taught lessons only.
 function Picker.Pool(courseId, orFirst)
 	local pool = {};
 	local headers = ns.Course.Lessons(courseId);
@@ -290,14 +292,15 @@ local function LessonItem(courseId, pool, opts, allowRecent)
 	return nil;
 end
 
--- Returns an item, or nil and "no-course", "nothing-seen", "all-answered"
--- (there were exercises, and every one of them is retired) or "nothing-to-ask".
+-- Returns an item, or nil and "no-course", "nothing-seen" (no lesson has
+-- been taught yet: there is nothing to review), "all-answered" (there were
+-- exercises, and every one of them is retired) or "nothing-to-ask".
 -- opts: nil or { allow = set of kinds, avoid = the previous item, now = time }.
 function Picker.Next(courseId, opts)
 	if not ns.Course.Get(courseId) then
 		return nil, "no-course";
 	end
-	local pool = Picker.Pool(courseId, type(opts) == "table" and opts.first == true);
+	local pool = Picker.Pool(courseId);
 	if #pool == 0 then
 		return nil, "nothing-seen";
 	end
@@ -374,7 +377,8 @@ end
 -- Words for nameplate labels as { lesson, term, meaning }: due collected
 -- words (longest overdue first), then other collected words (by key), then
 -- the uncollected vocabulary of taught lessons. Only words of taught lessons
--- are listed. This may prepare every taught lesson; the caller caches it.
+-- are listed, or of the first lesson while none has been taught. This may
+-- prepare every taught lesson; the caller caches it.
 function Picker.PlateWords(courseId, now)
 	local list = {};
 	local pool = Picker.Pool(courseId, true);

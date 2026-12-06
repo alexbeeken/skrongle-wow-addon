@@ -1,6 +1,11 @@
 -- Gate.lua: NPC gates. Before an NPC's window can be used, the player answers
 -- a round of review questions.
 --
+-- The questions are review only: they come from the lessons the learner has
+-- been taught and from nowhere else. Before the first lesson there is nothing
+-- to ask, and a notice with a button to take that lesson is shown instead
+-- (see "Nothing to ask" below).
+--
 --   gate           switch (settings.gates.<name>)   asked when                          window
 --   trainer        trainer                          TRAINER_SHOW                        ClassTrainerFrame
 --   auction        auction                          AUCTION_HOUSE_SHOW                  AuctionHouseFrame (AuctionFrame)
@@ -33,7 +38,8 @@
 --
 --   ns.Gate.ShouldAsk(key, settings, state, now, blocked) -> boolean   (pure)
 --   ns.Gate.Round(settings) -> count, strict                           (pure)
---   ns.Gate.Release()   closes any gate question without an answer; the NPC window stays usable
+--   ns.Gate.Release()   closes any gate question without an answer; the NPC window stays usable.
+--                       Also takes the "no more questions" notice away.
 --
 -- The game opens the NPC window itself and an addon cannot stop that, so the
 -- question is laid over it (ns.Window.Open with a target). That blocks the
@@ -50,11 +56,26 @@
 --   * Leave (the button, Escape, the controller's B) always closes the
 --     question and the NPC window with it.
 --   * When there is nothing to ask, or anything here fails, there is no gate.
---     When that is because every question has been answered right three
---     times, a line in chat says so, once until there are questions again.
 --   * The marks can only be changed out of combat. One that could not be
 --     removed because a fight started is removed when the fight ends, and a
 --     watch removes any mark whose question is no longer on screen.
+--
+-- Nothing to ask. A gate that is switched on and would have asked (not in a
+-- fight, not dead, not within the minutes or the cover of a round just
+-- passed) may find nothing to ask: no lesson has been taken yet, or every
+-- question of the taught lessons has been answered right three times. Then
+-- the NPC window is left alone and a small notice appears at the top of the
+-- screen, in the frame of the flight offer (ns.Flight.ShowNotice): "You have
+-- no more questions left. Complete a new lesson to get more questions.", with
+-- a button that starts a lesson on the spot (ns.Lesson.Command) and one to
+-- dismiss it. The lesson button reads "Take your first lesson" before any
+-- lesson has been taken, and after that what the panel's lesson button reads;
+-- when there is no lesson left to take there is only "Close". The notice
+-- covers nothing, takes no clicks meant for the NPC window, goes away by
+-- itself after 20 seconds and when a fight starts, and is not shown while an
+-- exercise is on screen. It is shown at most once in NOTICE_SECONDS. The same
+-- sentence goes to chat, once until a question has been asked again. A round
+-- that runs out of questions part way ends with the chat line only.
 --
 -- The NPC windows are never hidden, moved, reparented or written to. Leaving
 -- closes them the way their own close button does.
@@ -74,6 +95,7 @@ local NPC_PASS_SECONDS = 120;
 local MAX_ROUND = 10;
 local RETRY_SECONDS = 0.2;       -- one more look when the window was not up yet
 local WATCH_SECONDS = 0.5;       -- between looks for a mark left behind
+local NOTICE_SECONDS = 120;      -- between two "no more questions" notices
 local HEADER = L["Answer to continue"];
 
 -- Every close call runs inside pcall: a function this client lacks is an
@@ -145,8 +167,8 @@ local GATES = {
 local state = { lastPass = nil, questPass = nil, npcPass = nil };
 local asking;                    -- { key, window } while a gate question is on screen
 local lastItem;                  -- the previous gate item, so the next one differs
-local toldEmpty = false;         -- the "no questions yet" line was printed
 local toldDone = false;          -- the "no more questions left" line was printed since the last question
+local lastNotice;                -- when the "no more questions" notice was last shown, or nil
 local fighting = false;          -- between PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
 local watching = false;
 
@@ -338,7 +360,8 @@ local function Guarding(window)
 		and ns.Window.IsOpen() and ns.Window.Target() == window;
 end
 
--- Lets through whatever is being guarded, without an answer.
+-- Lets through whatever is being guarded, without an answer, and takes the
+-- "no more questions" notice away.
 function Gate.Release()
 	local was = asking;
 	asking = nil;
@@ -346,6 +369,9 @@ function Gate.Release()
 		pcall(ns.Window.Close);
 	end
 	UnmarkAll();
+	if ns.Flight and type(ns.Flight.HideNotice) == "function" then
+		pcall(ns.Flight.HideNotice);
+	end
 end
 
 -- Removes what a question left behind when it went away without telling us
@@ -398,11 +424,59 @@ local function Allowed()
 	return allow;
 end
 
--- Every question there is has been answered right often enough to be retired.
+-- There is nothing to ask: no lesson has been taught yet, or every question
+-- there is has been answered right often enough to be retired.
 local function TellDone()
 	if not toldDone then
 		toldDone = true;
 		ns.Print(L["you have no more questions left. Complete a new lesson to get more questions."]);
+	end
+end
+
+-- What the notice's lesson button reads, or nil when ns.Lesson.Command would
+-- find no lesson to take. In the order Command tries them, and in the words
+-- of the panel's lesson button once a lesson has been taken.
+local function LessonLabel(courseId)
+	local summary = ns.Summary.Course(courseId);
+	if not summary then
+		return nil;
+	end
+	if summary.resume then
+		return L["Continue lesson"];
+	elseif summary.retryLesson then
+		return L["Repeat lesson"];
+	elseif summary.nextLesson then
+		return (tonumber(summary.lessonsSeen) or 0) == 0 and L["Take your first lesson"] or L["Next lesson"];
+	end
+	return nil;
+end
+
+-- The chat line, and the notice with its lesson button. The NPC window is
+-- not touched: the lesson opens by itself, beside it.
+local function TellNothingToAsk(courseId)
+	TellDone();
+	local now = ns.Now();
+	if lastNotice ~= nil and now >= lastNotice and now - lastNotice < NOTICE_SECONDS then
+		return;
+	end
+	if not (ns.Flight and type(ns.Flight.ShowNotice) == "function") then
+		return;
+	end
+	local ok, label = pcall(LessonLabel, courseId);
+	if not ok then
+		Report(label);
+		label = nil;
+	end
+	local shown = ns.Flight.ShowNotice({
+		title = L["Skrongle"],
+		text = L["You have no more questions left. Complete a new lesson to get more questions."],
+		button = label,
+		action = function()
+			ns.Lesson.Command();
+		end,
+	});
+	if shown then
+		lastNotice = now;
 	end
 end
 
@@ -447,12 +521,11 @@ local function Answered(gate, window, ask, result)
 	end
 	-- The next question of the round, or another one after a wrong answer
 	-- that did not count: until the round is complete or the player leaves.
-	local item = ns.Picker.Next(ask.course, { allow = ask.allow, avoid = ask.item, first = true });
-	local why;
+	local item = ns.Picker.Next(ask.course, { allow = ask.allow, avoid = ask.item });
 	if not item then
-		item, why = ns.Picker.Next(ask.course, { allow = ask.allow, first = true });
+		item = ns.Picker.Next(ask.course, { allow = ask.allow });
 	end
-	if not item and why == "all-answered" then
+	if not item then
 		TellDone();
 	end
 	if not (item and Ask(gate, window, ask, item)) then
@@ -531,20 +604,15 @@ local function Guard(key)
 		return nil;
 	end
 	local allow = Allowed();
-	local item, why = ns.Picker.Next(course.id, { allow = allow, avoid = lastItem, first = true });
+	-- Only from lessons the learner has been taught: a question is a review.
+	local item = ns.Picker.Next(course.id, { allow = allow, avoid = lastItem });
 	if not item then
 		-- The one asked last may be the only one left.
-		item, why = ns.Picker.Next(course.id, { allow = allow, first = true });
-	end
-	if not item and why == "all-answered" then
-		TellDone();
-		return nil;
+		item = ns.Picker.Next(course.id, { allow = allow });
 	end
 	if not item then
-		if not toldEmpty then
-			toldEmpty = true;
-			ns.Print(L["no questions yet. Type /skrongle lesson to learn your first lesson."]);
-		end
+		-- No lesson taken yet, or every question retired: no gate, a notice.
+		TellNothingToAsk(course.id);
 		return nil;
 	end
 

@@ -101,10 +101,12 @@ How it goes:
 - Nothing is asked in combat. If a fight starts while a question is open, it closes, nothing is recorded, and the NPC's window stays usable.
 - Nothing is asked while you are dead or a ghost. The spirit healer never makes you wait.
 - One NPC often shows two windows in a row: an innkeeper talks and then opens the shop, and handing in a quest shows two. One round covers the same NPC for two minutes.
-- Questions come from the lessons you have finished, and each lesson you finish joins them at once. Before you have finished any, they come from the first lesson of the course.
+- Questions are for review only. They come from the lessons you have finished, and each lesson you finish joins them at once. Nothing is asked that a lesson has not taught you first.
+- Before you have finished your first lesson there is nothing to ask. The NPC's window opens as usual, and a small notice appears at the top of the screen: "You have no more questions left. Complete a new lesson to get more questions." Press **Take your first lesson** to start the lesson there and then, or **Not now**. The NPC's window stays open and usable the whole time.
 - Flashcards are never used here, since you grade them yourself.
 - A question you have answered right three times is not asked again, at NPCs or in a review. Answers given in a lesson count too. A lesson still shows its own questions when you take or repeat it.
-- When every question from your lessons has been answered right three times, NPCs ask nothing and chat says: "you have no more questions left. Complete a new lesson to get more questions." Resetting your progress brings the questions back.
+- When every question from your lessons has been answered right three times, NPCs ask nothing and the same notice appears. Its button then reads **Next lesson**, **Continue lesson** or **Repeat lesson**, like the lesson button of the panel; when every lesson has been taken there is only **Close**. Resetting your progress brings the questions back.
+- The notice never covers the NPC's window. It goes away by itself after 20 seconds and when a fight starts, it is not shown in combat or while a lesson or review is open, and it appears at most once every two minutes. Chat says the same sentence once, until there are questions again.
 
 Mailboxes are never gated. A kind of NPC that opens no window of its own in the game has nothing for the question to cover, and is not gated either.
 
@@ -136,7 +138,7 @@ To stop the offers, switch off **Offer lessons on flights**.
 
 Each enemy nameplate carries one word from your course under it. Target the enemy and the label also shows what the word means.
 
-- Words come from lessons you have finished: first the words that are due for review, then the other words you have collected, then the rest of those lessons' vocabulary. Before you have finished a lesson, they come from the first lesson of the course.
+- Words come from lessons you have finished: first the words that are due for review, then the other words you have collected, then the rest of those lessons' vocabulary. Before you have finished a lesson, they come from the first lesson of the course: a nameplate shows a word together with its meaning, so it introduces the word and asks nothing.
 - This is for exposure only. Nothing is asked, graded or recorded.
 - Only enemies you can attack get a word. Friendly units do not.
 - The game's enemy nameplates must be switched on; Skrongle adds to them and does not make its own.
@@ -319,7 +321,7 @@ It is worth using now and then in a long session: if the game crashes, everythin
 Skrongle's windows work with the game's controller cursor.
 
 - Move between buttons with the d-pad or the stick. A presses the button under the cursor.
-- B presses **Leave** in a question, and closes the panel, the setup window and the flight offer.
+- B presses **Leave** in a question, and closes the panel, the setup window, the flight offer and the "no more questions" notice.
 - There is no on-screen keyboard an addon can open. For a typed answer, Skrongle offers up to six answer tiles and you pick one. If it cannot make tiles for a question, it shows the text box after all.
 - While a question covers an NPC's window, the cursor stays inside the question.
 - The settings page uses the game's own controls: press a checkbox, step a slider or the course list with left and right.
