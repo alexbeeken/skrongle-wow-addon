@@ -143,6 +143,9 @@ local function Shown(def)
 	elseif def.percent then
 		return Whole(value * 100 + 0.5) .. "%";
 	end
+	if def.zero and value < 0.5 then
+		return def.zero;
+	end
 	return Whole(value + 0.5);
 end
 

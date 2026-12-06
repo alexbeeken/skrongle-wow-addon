@@ -42,7 +42,7 @@ local STAT_LINES = 4;
 local LINE_HEIGHT = 18;
 local SWITCH_HEIGHT = 28;
 local SWITCH_BUTTON = 96;
-local GATE_KEYS = { "gates.trainer", "gates.auction", "gates.quest", "gates.flight" };
+local GATE_KEYS = ns.Settings.GATE_KEYS;
 
 local BADGE_SIZE = 26;
 local BADGE_MARK = 13;
@@ -132,7 +132,7 @@ local function QuestionsOn(settings)
 	return false;
 end
 
--- Turning the questions on with no kind of NPC chosen chooses all four.
+-- Turning the questions on with no kind of NPC chosen chooses all of them.
 local function SetQuestions(on)
 	local settings = Settings();
 	if not settings then

@@ -28,9 +28,9 @@ The setup window asks how much Skrongle should ask of you. You can run it again 
 | Pace | What it turns on |
 |---|---|
 | Casual | Words on enemy nameplates, and a lesson offer when you fly. NPCs never make you wait. |
-| Committed | All of that, and a question before trainers, the auction house, quest turn-ins and flights. |
+| Committed | All of that, and a question before vendors, trainers, the auction house, flight masters and other NPCs. |
 
-A pace is a starting point. Choosing one switches the four NPC questions on or off together; you can then change each of them by itself in the settings.
+A pace is a starting point. Choosing one switches all the NPC questions on or off together; you can then change each of them by itself in the settings.
 
 If you skip the setup, you get the defaults in the table below, which are the Casual pace.
 
@@ -44,11 +44,17 @@ Every setting can also be changed from chat. `/skrongle set` lists them with the
 |---|---|---|---|
 | Enable Skrongle | `enabled` | on | Turns every question and nameplate word on or off. `/skrongle on` and `/skrongle off` do the same. Turning it off closes a question that is open and pauses a lesson that is running. |
 | Active course | `course` | Adventurer's Spanish (`demo`) | The course questions come from. Takes a course id; `/skrongle course` lists them. |
-| Ask at trainers | `trainer` | off | Answer a question before using a trainer. |
+| Ask at trainers | `trainer` | off | Answer a question before using a class trainer or a profession trainer. |
 | Ask at the auction house | `auction` | off | Answer a question before using the auction house. |
 | Ask at quest turn-ins | `quest` | off | Answer a question before handing in a quest. |
 | Ask at flight masters | `flight` | off | Answer a question before choosing a flight. |
-| Minutes between questions at the same kind of NPC | `cooldown` | 0 | 0 asks every time. Otherwise, after a right answer the same kind of NPC does not ask again for this many minutes (0 to 60, in steps of 5). |
+| Ask at vendors | `merchant` | off | Answer a question before buying, selling or repairing. |
+| Ask at battlemasters | `battlemaster` | off | Answer a question before queueing at a battlemaster. |
+| Ask at bankers | `bank` | off | Answer a question before using your bank. |
+| Ask at other NPCs | `other` | off | Answer a question before talking to any other NPC, such as an innkeeper, a guard or a stable master. |
+| Minutes between questions at NPCs | `cooldown` | 0 (every time) | 0 asks every time. Otherwise, after you complete the questions at one NPC, no NPC of any kind asks again for this many minutes (1 to 60). |
+| Number of questions | `count` | 1 | How many questions an NPC asks in a row before you can use it (1 to 10). |
+| Require correct answer | `correct` | on | On: only a right answer counts, and a wrong one brings another question. Off: any answer counts, right or wrong. |
 | Offer lessons on flights | `flightoffers` | on | Offers your next lesson when a flight starts. |
 | Words on enemy nameplates | `plates` | on | Shows a word under each enemy, and its meaning when you target it. |
 | Also in dungeons and raids | `instances` | off | Shows nameplate words inside instances too. |
@@ -71,26 +77,32 @@ The panel can be open in combat, but its lesson and review buttons do nothing un
 
 ## NPC questions
 
-When one of the four NPC questions is switched on, Skrongle lays a question over the NPC's window as it opens:
+When one of the NPC questions is switched on, Skrongle lays a question over the NPC's window as it opens:
 
 | Setting | Asked when you open |
 |---|---|
-| Ask at trainers | a trainer's window |
+| Ask at trainers | a class trainer's or a profession trainer's window |
 | Ask at the auction house | the auction house |
 | Ask at quest turn-ins | a quest you can hand in (a quest you cannot finish yet is not gated) |
 | Ask at flight masters | the flight map |
+| Ask at vendors | a vendor's window |
+| Ask at battlemasters | a battlemaster's window |
+| Ask at bankers | your bank |
+| Ask at other NPCs | the talk window of any other NPC, or the stable |
 
 How it goes:
 
-- A right answer removes the question and you use the NPC as usual.
-- After a wrong answer you get another question, until one is right or you leave.
+- **Number of questions** sets how many questions make a round. When the round is complete the question goes away and you use the NPC as usual. With more than one question, dots show how far you are.
+- With **Require correct answer** on, only a right answer counts toward the round: after a wrong answer you get another question, until enough are right or you leave. With it off, every answer counts, right or wrong, and you still see the right answer.
+- **Minutes between questions at NPCs** is counted from the end of a round, and a whole round counts once however many questions it had. Until the minutes are over no NPC asks. Leaving in the middle of a round does not count; the next NPC starts a new round. At 0, every NPC asks every time.
 - **Leave**, Escape or the controller's B button closes the question and the NPC's window with it. You can always walk away.
 - Nothing is asked in combat. If a fight starts while a question is open, it closes, nothing is recorded, and the NPC's window stays usable.
-- Handing in a quest shows two windows. One right answer covers both.
+- Nothing is asked while you are dead or a ghost. The spirit healer never makes you wait.
+- One NPC often shows two windows in a row: an innkeeper talks and then opens the shop, and handing in a quest shows two. One round covers the same NPC for two minutes.
 - Questions come from the lessons you have finished, and each lesson you finish joins them at once. Before you have finished any, they come from the first lesson of the course.
 - Flashcards are never used here, since you grade them yourself.
 
-Merchants, banks, mailboxes and other NPCs are never gated.
+Mailboxes are never gated. A kind of NPC that opens no window of its own in the game has nothing for the question to cover, and is not gated either.
 
 ## Flight lessons
 
@@ -189,7 +201,7 @@ It also has three switches:
 | Switch | What it does |
 |---|---|
 | Skrongle | Everything: questions, flight lessons and nameplate words. The same as `/skrongle on` and `/skrongle off`. |
-| Questions at NPCs | Questions at trainers, the auction house, quest turn-ins and flight masters. Turning it on when no kind of NPC is chosen chooses all four. Turning it off keeps your choice for the next time. |
+| Questions at NPCs | Questions at vendors, trainers, the auction house, quest turn-ins, flight masters and the other kinds of NPC. Turning it on when no kind of NPC is chosen chooses all of them. Turning it off keeps your choice for the next time. |
 | Lessons on flights | The lesson offer when a flight starts. |
 
 ## Using your own courses from skrongle.com

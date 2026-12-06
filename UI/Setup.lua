@@ -32,13 +32,13 @@ local STEPS = 3;
 local LOGIN_DELAY = 3;           -- seconds after login
 local WINDOW_POLL = 0.25;        -- seconds between looks at the sample question
 local COURSE_ROWS = 4;
-local GATES = { "gates.trainer", "gates.auction", "gates.quest", "gates.flight" };
+local GATES = ns.Settings.GATE_KEYS;
 
 local PACES = {
 	{ id = "casual", title = L["Casual"],
 		text = L["Words on enemy nameplates and a lesson offer when you fly. NPCs never make you wait."] },
 	{ id = "committed", title = L["Committed"],
-		text = L["All of that, and a question before trainers, the auction house, quest turn-ins and flights."] },
+		text = L["All of that, and a question before vendors, trainers, the auction house, flight masters and other NPCs."] },
 };
 
 local frame, popup;
