@@ -32,6 +32,7 @@ local HELP = {
 	L["/skrongle off - no questions, no nameplate words"],
 	L["/skrongle course - list your courses"],
 	L["/skrongle course <id> - study that course"],
+	L["/skrongle status - open the status window: progress, statistics and the on and off switches"],
 	L["/skrongle stats - your progress in a line"],
 	L["/skrongle sync - whether your answers have reached skrongle.com"],
 	L["/skrongle settings - open the settings page"],
@@ -362,6 +363,8 @@ SlashCmdList["SKRONGLE"] = function(message)
 		Stats();
 	elseif command == "sync" then
 		SyncCommand();
+	elseif command == "status" then
+		ns.Status.Show();
 	elseif command == "settings" then
 		ns.Settings.Open();
 	elseif command == "set" then

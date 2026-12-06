@@ -193,6 +193,8 @@ local DEFAULTS = {
 		gateCooldown = 0,
 		plates = true, platesInInstances = false, plateMax = 8,
 		flightOffers = true, textScale = 1.0, setupDone = false,
+		questions = true,            -- the switch over the four gates (UI/Status.lua)
+		badge = true, badgeAngle = 215,
 	},
 	seq = 0, journal = {}, courses = {}, flights = {},
 	imports = {},   -- courses pasted in from skrongle.com exports (Core/Import.lua)

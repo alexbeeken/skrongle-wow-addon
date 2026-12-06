@@ -37,6 +37,8 @@ local DEFS = {
 		label = L["Enable Skrongle"], tooltip = L["Turn every prompt and nameplate word on or off."] },
 	{ key = "activeCourse", name = "course", kind = "course", default = "demo",
 		label = L["Active course"], tooltip = L["The course questions come from."] },
+	{ key = "questions", name = "questions", kind = "boolean", default = true,
+		label = L["Ask questions at NPCs"], tooltip = L["The switch over the four kinds of NPC below. Off asks at none of them."] },
 	{ key = "gates.trainer", name = "trainer", kind = "boolean", default = false,
 		label = L["Ask at trainers"], tooltip = L["Answer a question before using a trainer."] },
 	{ key = "gates.auction", name = "auction", kind = "boolean", default = false,
@@ -55,6 +57,8 @@ local DEFS = {
 		label = L["Also in dungeons and raids"], tooltip = L["Show nameplate words inside instances."] },
 	{ key = "plateMax", name = "platemax", kind = "number", default = 8, min = 1, max = 20, step = 1,
 		label = L["Most nameplate words at once"], tooltip = L["How many enemies can carry a word at the same time."] },
+	{ key = "badge", name = "badge", kind = "boolean", default = true,
+		label = L["Badge on the minimap"], tooltip = L["Show the Skrongle badge on the minimap. A click opens your status."] },
 	-- Stored as 0.8 to 1.6; the page and "/skrongle set" show it in percent.
 	{ key = "textScale", name = "textsize", kind = "number", default = 1.0, min = 0.8, max = 1.6, step = 0.1, percent = true,
 		label = L["Text size"], tooltip = L["The size of Skrongle's windows and nameplate words."] },
@@ -183,6 +187,15 @@ function S.Changed(key)
 		if tbl then
 			tbl[field] = Snap(def, tbl[field]);
 		end
+	end
+	if key == "questions" and not ns.db.settings.questions and ns.Gate then
+		ns.Gate.Release();
+	end
+	if ns.Badge then
+		ns.Badge.Refresh();
+	end
+	if ns.Status and key ~= "textScale" then
+		ns.Status.Refresh();
 	end
 	if key == "enabled" and not ns.db.settings.enabled then
 		if ns.Gate then

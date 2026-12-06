@@ -11,6 +11,7 @@ Contents:
 - [Nameplate words](#nameplate-words)
 - [How progress works](#how-progress-works)
 - [Exercise types](#exercise-types)
+- [The badge and the status window](#the-badge-and-the-status-window)
 - [Using your own courses from skrongle.com](#using-your-own-courses-from-skronglecom)
 - [Keeping a course up to date](#keeping-a-course-up-to-date)
 - [Several characters and accounts](#several-characters-and-accounts)
@@ -172,6 +173,24 @@ A lesson is made of teaching cards and ten kinds of exercise. A teaching card as
 After an answer the window shows "Correct" or "Not quite", the right answer when you were wrong, and the explanation if the course has one. **Continue** moves on. **Leave** closes the window.
 
 `/skrongle test` shows a sample exercise at any time; nothing in it is recorded.
+
+## The badge and the status window
+
+Skrongle puts a small round badge with its logo on the rim of the minimap.
+
+- **A tick at its corner** means Skrongle is loaded and working. A grey badge without the tick means it is switched off, or no course is installed. Hover over it to read which.
+- **Click it** to open the status window. `/skrongle status` opens it too. Right-click opens the main panel.
+- **Drag it** to move it along the rim. `/skrongle set badge off` hides it; the setting is also on the settings page.
+
+The status window shows the active course with a bar of lessons passed, today's points against your goal, your streak, words collected and due, how many answers you have given and what share was right, and the lesson that comes next.
+
+It also has three switches:
+
+| Switch | What it does |
+|---|---|
+| Skrongle | Everything: questions, flight lessons and nameplate words. The same as `/skrongle on` and `/skrongle off`. |
+| Questions at NPCs | Questions at trainers, the auction house, quest turn-ins and flight masters. Turning it on when no kind of NPC is chosen chooses all four. Turning it off keeps your choice for the next time. |
+| Lessons on flights | The lesson offer when a flight starts. |
 
 ## Using your own courses from skrongle.com
 

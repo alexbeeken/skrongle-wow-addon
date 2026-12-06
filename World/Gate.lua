@@ -90,7 +90,7 @@ function Gate.ShouldAsk(key, settings, gateState, now, inCombat)
 	if inCombat or key == nil or not GATES[key] then
 		return false;
 	end
-	if type(settings) ~= "table" or not settings.enabled then
+	if type(settings) ~= "table" or not settings.enabled or settings.questions == false then
 		return false;
 	end
 	if type(settings.gates) ~= "table" or not settings.gates[key] then
@@ -240,7 +240,7 @@ end
 Sweep = function()
 	if asking then
 		local settings = ns.db and ns.db.settings;
-		local on = type(settings) == "table" and settings.enabled
+		local on = type(settings) == "table" and settings.enabled and settings.questions ~= false
 			and type(settings.gates) == "table" and settings.gates[asking.key];
 		if not on then
 			Gate.Release();

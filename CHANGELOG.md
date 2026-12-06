@@ -6,6 +6,8 @@ The newest version is at the top. Each release has a `## <version>` heading that
 
 First public beta, for WoW: Forever (interface 16001) only.
 
+- A badge with the Skrongle logo on the minimap. A tick on it means the addon is loaded and working. Click it for the status window; drag it to move it; `/skrongle set badge off` hides it.
+- A status window (`/skrongle status`): course progress, today's goal, streak, words, answers given and how many were right, and switches for everything, for questions at NPCs and for lessons on flights.
 - Import a course from skrongle.com inside the game: export it on the site, type `/skrongle import paste`, paste the text, press Import and reload. No other program is needed. `/skrongle import list` and `/skrongle import remove <id>` manage the imported courses.
 - Before you have finished a lesson, questions at NPCs and nameplate words come from the first lesson of the course. After that they come from every lesson you have finished, at once.
 - New exercise window, with teaching cards and ten kinds of exercise: pick one, true or false, typed answer, number, word pick, pair matching, flashcard, sorting, spot the mistake and build the sentence. It replaces the Palabra quiz.

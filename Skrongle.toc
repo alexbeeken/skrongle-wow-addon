@@ -45,6 +45,7 @@ UI\Settings.lua
 UI\Setup.lua
 UI\Guide.lua
 UI\Import.lua
+UI\Status.lua
 World\Gate.lua
 World\Flight.lua
 World\Plates.lua

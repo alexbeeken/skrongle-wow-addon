@@ -532,6 +532,21 @@ end
 
 -- Summary ------------------------------------------------------------------------------
 
+-- The answers given in a course, over all its lessons: { tested, correct }.
+function Progress.Answers(courseId)
+	local answers = { tested = 0, correct = 0 };
+	local headers = ns.Course.Lessons(courseId);
+	for i = 1, #headers do
+		local rec = PeekLesson(courseId, headers[i].id);
+		if rec then
+			local tested = math.max(0, Num(rec.tested, 0));
+			answers.tested = answers.tested + tested;
+			answers.correct = answers.correct + math.max(0, math.min(Num(rec.correct, 0), tested));
+		end
+	end
+	return answers;
+end
+
 -- Counts for a course: { lessons, seen, passed, skipped, collected, due }.
 function Progress.Summary(courseId, now)
 	local summary = { lessons = 0, seen = 0, passed = 0, skipped = 0, collected = 0, due = 0 };

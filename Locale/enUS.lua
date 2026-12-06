@@ -180,6 +180,10 @@ local KEYS = {
 	"Instructions on importing courses",
 	"Show",
 	"How to bring a course from skrongle.com into the game.",
+	"Ask questions at NPCs",
+	"The switch over the four kinds of NPC below. Off asks at none of them.",
+	"Badge on the minimap",
+	"Show the Skrongle badge on the minimap. A click opens your status.",
 	-- UI/Setup.lua
 	"Casual",
 	"Words on enemy nameplates and a lesson offer when you fly. NPCs never make you wait.",
@@ -234,6 +238,31 @@ local KEYS = {
 	"Import",
 	"the import window opens when you are out of combat.",
 	"Nothing pasted yet.",
+	-- UI/Status.lua
+	"Skrongle is loaded and working.",
+	"Skrongle is switched off. Nothing is asked.",
+	"Skrongle is loaded, but no course is installed.",
+	"Today: %s of %s points   ·   Streak: %s",
+	"Words: %s collected   ·   %s due for review",
+	"Answers: %s given   ·   %s%% right",
+	"Answers: none yet",
+	"Paused lesson: %s (%s of %s)",
+	"To repeat: %s",
+	"Next lesson: %s",
+	"Every lesson has been taken.",
+	"Skrongle",
+	"Questions at NPCs",
+	"Lessons on flights",
+	"On",
+	"Off",
+	"Turn off",
+	"Turn on",
+	"%s of %s passed (%s%%)",
+	"Skrongle status",
+	"Your course",
+	"Switches",
+	"Lessons and goal",
+	"Click for your status. Right-click for lessons. Drag to move.",
 	-- World/Gate.lua
 	"Answer to continue",
 	"no questions yet. Type /skrongle lesson to learn your first lesson.",
@@ -307,7 +336,9 @@ local KEYS = {
 	"imported courses:",
 	"%s is removed. It is gone from the game the next time the interface loads (/reload).",
 	"no imported course has that id. /skrongle import list shows them.",
-
+	"/skrongle status - open the status window: progress, statistics and the on and off switches",
+	"/skrongle import - how to bring in a course from skrongle.com; /skrongle import paste opens the box to paste it into",
+	"memory: not available",
 };
 -- luacheck: pop
 
