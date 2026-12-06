@@ -1,8 +1,8 @@
 # Compatibility
 
-How Skrongle behaves next to other addons and in restricted content. Entries marked "not yet checked" have not been confirmed in the game yet.
+How Skrongle behaves next to other addons and in restricted content. Entries marked "not yet checked" are filled in from the in-game checklist of the issue named.
 
-## Nameplate words
+## Nameplate words (#16)
 
 Skrongle puts its own text under each enemy nameplate. It parents and anchors that text to the **base nameplate frame** the game creates (`C_NamePlate.GetNamePlateForUnit`), 2 pixels below its bottom edge. It never reads, moves, hides or restyles anything on the plate, including Blizzard's unit frame and name text.
 

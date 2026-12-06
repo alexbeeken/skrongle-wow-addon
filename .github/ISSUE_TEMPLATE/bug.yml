@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Skrongle or the skrongle-wow sync tool does not work.
+description: Something in Skrongle does not work.
 labels: ["bug"]
 body:
   - type: markdown
@@ -49,7 +49,7 @@ body:
     id: error
     attributes:
       label: Error text, if any
-      description: The full text of the game's error window, or of the sync tool's message.
+      description: The full text of the game's error window, or of the import window's message.
       render: text
   - type: textarea
     id: addons

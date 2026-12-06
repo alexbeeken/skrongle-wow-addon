@@ -12,7 +12,7 @@ Contents:
 - [How progress works](#how-progress-works)
 - [Exercise types](#exercise-types)
 - [Using your own courses from skrongle.com](#using-your-own-courses-from-skronglecom)
-- [Syncing progress](#syncing-progress)
+- [Keeping a course up to date](#keeping-a-course-up-to-date)
 - [Several characters and accounts](#several-characters-and-accounts)
 - [Controller use](#controller-use)
 - [Privacy](#privacy)
@@ -64,7 +64,7 @@ On/off settings take `on` or `off`.
 - a bar for today's goal;
 - three buttons: **Next lesson** (or **Continue lesson** when one is paused), **Review** (one question from what you have learned) and **Settings**;
 - the lesson list, with a word beside each lesson: New, Started, Passed, Mastered, Practise or Skipped;
-- the sync lines (see [Syncing progress](#syncing-progress)).
+- the sync lines (see [Keeping a course up to date](#keeping-a-course-up-to-date)).
 
 The panel can be open in combat, but its lesson and review buttons do nothing until the fight is over.
 
@@ -86,7 +86,7 @@ How it goes:
 - **Leave**, Escape or the controller's B button closes the question and the NPC's window with it. You can always walk away.
 - Nothing is asked in combat. If a fight starts while a question is open, it closes, nothing is recorded, and the NPC's window stays usable.
 - Handing in a quest shows two windows. One right answer covers both.
-- Questions come only from lessons you have finished. Until then there is nothing to ask and the NPC opens as usual; Skrongle says so once in chat.
+- Questions come from the lessons you have finished, and each lesson you finish joins them at once. Before you have finished any, they come from the first lesson of the course.
 - Flashcards are never used here, since you grade them yourself.
 
 Merchants, banks, mailboxes and other NPCs are never gated.
@@ -119,7 +119,7 @@ To stop the offers, switch off **Offer lessons on flights**.
 
 Each enemy nameplate carries one word from your course under it. Target the enemy and the label also shows what the word means.
 
-- Words come from lessons you have finished: first the words that are due for review, then the other words you have collected, then the rest of those lessons' vocabulary.
+- Words come from lessons you have finished: first the words that are due for review, then the other words you have collected, then the rest of those lessons' vocabulary. Before you have finished a lesson, they come from the first lesson of the course.
 - This is for exposure only. Nothing is asked, graded or recorded.
 - Only enemies you can attack get a word. Friendly units do not.
 - The game's enemy nameplates must be switched on; Skrongle adds to them and does not make its own.
@@ -175,46 +175,75 @@ After an answer the window shows "Correct" or "Not quite", the right answer when
 
 ## Using your own courses from skrongle.com
 
-The addon cannot reach the internet: the game does not let addons do that. A small program called `skrongle-wow` runs outside the game, fetches your courses into the game folder and sends your answers back. It is optional. Without it, Skrongle works with the built-in course.
+The addon cannot reach the internet: the game does not let addons do that. So a course travels as text. You export it from skrongle.com, paste it into the game, and the addon keeps it. Without any of this, Skrongle works with the built-in course.
 
-The full instructions, for macOS, Windows and Linux, are in the [skrongle-wow README](sync-tool.md). The game has a short version: the last row of Skrongle's settings page, **Instructions on importing courses**, opens it, and so does `/skrongle import`. In short:
+> **skrongle.com has a waiting list for new accounts.** To be moved to the front of the line, send the addon's author a message on CurseForge.
 
-1. **Install the addon**, log in once with it enabled, and log out again.
-2. **Create a token.** On skrongle.com go to Profile > Connected apps > New token. If the site asks which permissions the token gets, it needs both progress permissions: `progress:read` and `progress:write`. Copy the token.
-3. **Install the sync tool.** Download `skrongle-wow` for your system from the [releases page](https://github.com/alexbeeken/skrongle-wow-addon/releases) and unpack it. It has no installer and no window; you run it in a terminal.
-4. **Store the token:** run `skrongle-wow login` and paste the token when asked. It is not shown as you paste.
-5. **Find your course:** `skrongle-wow courses` lists your courses. Note the id in the first column.
-6. **Fetch it:** `skrongle-wow pull <COURSE_ID>`.
-7. **Restart the game.** Quit it fully and start it again; `/reload` is not enough the first time, because the game looks for new addon folders only when it starts. Check that both `Skrongle` and `Skrongle Courses` are enabled in the addon list.
-8. **Choose the course** in the game: `/skrongle course` lists the ids, `/skrongle course <id>` switches. The settings page and `/skrongle setup` can do it too.
+The game has a short version of this section: the last row of Skrongle's settings page, **Instructions on importing courses**, opens it, and so does `/skrongle import`.
 
-To get a course out of the site as a file, for a backup or another app, see [Exporting a course from skrongle.com](exporting-a-course.md).
+### 1. Export the course
 
-Not everything in a course comes across. Questions that need drawing, audio or notation are left out, so a lesson may have fewer questions in the game than on the site. `pull` prints how many it skipped.
+An export is one file of text (JSON) with the lessons of a course and, if you ask for it, your progress. There are two ways to get one. Both are described step by step in [Exporting a course from skrongle.com](exporting-a-course.md).
 
-### Without the sync tool
+- **With an AI chat (recommended).** skrongle.com has an MCP server, which lets an AI chat or coding tool such as Claude or ChatGPT work with your account. On the site, open Courses and choose **Connect your AI chat**. Then ask the chat: "Export my course <name> from Skrongle with my progress, and give me the file." The chat can also list your courses, and help you write or change one.
+- **By hand.** Create a token on the site (Profile > Connected apps > New token) and download the export with one command.
 
-Once it is available on skrongle.com, each course has a "Play in World of Warcraft" page. There you can download the course as a zip and unzip it into the game's `Interface/AddOns` folder, and upload your `Skrongle.lua` file (see [Privacy](#privacy) for where it is) to send your answers. The same rules about restarting and reloading apply.
+A chat receives a large course in pieces, without the lesson text. The addon needs the whole export, so for a large course download it by hand, or ask a coding tool to do that for you.
 
-## Syncing progress
+### 2. Import it in the game
+
+1. Open the export in a text editor, select all of it and copy it.
+2. In the game, type `/skrongle import paste` (or press **Paste a course** on the last page of the instructions).
+3. Click the box and paste: Ctrl+V, or Cmd+V on a Mac. The window shows how many characters arrived. A large course can freeze the game for a few seconds while it arrives.
+4. Press **Import**. The window says how many lessons and questions it found.
+5. Press **Reload**. The course is in use after the interface has loaded again.
+6. **Choose the course**: `/skrongle course` lists the ids, `/skrongle course <id>` switches. The settings page and `/skrongle setup` can do it too.
+
+`/skrongle import list` shows the imported courses and `/skrongle import remove <id>` removes one. Up to 20 can be kept.
+
+Not everything in a course comes across. Questions that need drawing, audio or notation are left out, so a lesson may have fewer questions in the game than on the site. The import window says how many it left out.
+
+### A very large course
+
+The game takes a paste one character at a time, so a course of several megabytes is slow to paste. Such a course can be handed over as a file instead. This is a good job for an AI coding tool connected to Skrongle: ask it to do the steps below.
+
+1. In the game's `_forever_/Interface/AddOns` folder, make a folder named `Skrongle_Import`.
+2. In it, make `Skrongle_Import.toc`:
+
+   ```
+   ## Interface: 16001
+   ## Title: Skrongle Import
+   ## Dependencies: Skrongle
+   course.lua
+   ```
+
+3. Beside it, make `course.lua`, with the whole export between the two markers:
+
+   ```lua
+   Skrongle.ImportCourse([==[
+   ...the text of the export...
+   ]==])
+   ```
+
+4. Quit the game and start it again. The game looks for new folders only when it starts.
+
+The addon reads the file when the game starts and keeps its own copy, as with a paste. An export it has already read is not read again.
+
+## Keeping a course up to date
+
+Nothing moves by itself, in either direction.
+
+- **From the site to the game.** When you add lessons on the site, or study there, export the course again and import it again. The new copy replaces the old one. Answers you gave in the game since then are kept and applied on top.
+- **From the game to the site.** Not yet. Answers you give in the game stay on this computer. A sync tool that sends them to skrongle.com exists but is not published yet. Until it is, the site does not know what you did in the game.
+
+Inside the game everything is up to date at once: a finished lesson joins the questions at NPCs and the nameplate words straight away, with no reload.
 
 ### Why reloads are needed
 
 The game gives addons no way to write a file or use the network while you play. Two rules follow:
 
-- **Your answers leave the game only when the game saves.** The game keeps addon data in memory and writes it to disk only when you type `/reload`, log out or quit.
-- **Updates enter the game only when it loads.** The game reads course files only when it loads the interface: at login or on `/reload`.
-
-So a full round trip is:
-
-1. Play and answer questions.
-2. Type `/reload` or log out. The game writes your answers to disk.
-3. Run `skrongle-wow sync`. It sends the new answers to skrongle.com and fetches the updated course, which also records how far your answers got.
-4. Type `/reload` or log in. The addon loads the update and stops counting those answers as waiting.
-
-Skipping step 4 loses nothing. The answers stay in the game and are not sent twice.
-
-If you leave `skrongle-wow watch` running while you play, it does step 3 by itself each time the game saves. You still do steps 2 and 4.
+- **Your answers are saved only when the game saves.** The game keeps addon data in memory and writes it to disk only when you type `/reload`, log out or quit.
+- **A new course is loaded only when the interface loads**: at login or on `/reload`.
 
 ### The sync lines in the panel
 
@@ -223,12 +252,12 @@ The bottom of the panel has a **Sync** section for the active course. `/skrongle
 | Line | What it means |
 |---|---|
 | This course lives on this computer only. | The course is the built-in one. It is never sent anywhere. |
-| Everything here has reached skrongle.com. (with a tick) | Every answer you gave in this course has been recorded by the site, and the game has been told. |
-| 3 answers waiting to sync. | This many answers are in the game and not yet confirmed by the site. They are confirmed after the round trip above. |
-| Course updated today. / Course updated 3 days ago. | When the sync tool last fetched this course. |
-| ! Course updated 8 days ago. Run the Skrongle sync tool to refresh it. | The course in the game is a week old or more. Changes you made on the site since then are not in the game. |
-| ! The answer log is nearly full (4,500 of 5,000). Sync soon. | The game holds at most 5,000 entries that are waiting to be sent. Sync before it fills. |
-| !! The answer log is full. New answers are not being saved for sync until you sync. | New answers are not kept for the site, and what they change in the game is lost the next time the course is updated. Do the round trip now. |
+| 3 answers waiting to sync. | This many answers were given in the game. They wait here until the sync tool is published. |
+| Course updated today. / Course updated 3 days ago. | When this course was last exported from the site. |
+| ! Course updated 8 days ago. Export it from skrongle.com and import it again to refresh it. | The course in the game is a week old or more. Changes you made on the site since then are not in the game. |
+| ! The answer log is nearly full (4,500 of 5,000). Sync soon. | The game holds at most 5,000 answers that are waiting to be sent. |
+| !! The answer log is full. New answers are not being saved for sync until you sync. | New answers still count in the game, but they are not kept for the site, and what they change is lost the next time you import the course again. |
+| Everything here has reached skrongle.com. (with a tick) | Nothing is waiting. |
 
 A tick marks good news, a leading `!` a warning and `!!` a problem, so the lines do not depend on colour alone.
 
@@ -236,16 +265,15 @@ If the log is nearly full or full when you log in, and a course from skrongle.co
 
 ### Save progress now
 
-For a course from skrongle.com the panel has a **Save progress now** button. It reloads the interface, which makes the game write your answers to disk; it is the same as typing `/reload`. It asks first, in the same place: "This reloads the interface so the game writes your answers to disk. It takes a few seconds.", with a reminder to run the sync tool afterwards and the buttons **Reload** and **Cancel**. In combat the button is greyed out and its tooltip reads "Not available in combat." The built-in course has no such button.
+For a course from skrongle.com the panel has a **Save progress now** button. It reloads the interface, which makes the game write your answers to disk; it is the same as typing `/reload`. It asks first, in the same place, with the buttons **Reload** and **Cancel**. In combat the button does nothing.
 
 It is worth using now and then in a long session: if the game crashes, everything since the last reload or logout is lost.
 
 ## Several characters and accounts
 
 - **Characters.** Progress and settings belong to the game account, not the character. Every character on the account shares the same courses, progress, streak and settings.
-- **Game accounts.** Each game account on the computer has its own saved file and so its own progress and settings in the game. The course files are shared by all of them.
-- **Sending answers.** `skrongle-wow sync` reads the saved file of every game account it finds and sends all of them to the skrongle.com account the token belongs to. To send only one, use `skrongle-wow sync --account <NAME>`, where the name is a folder under `WTF/Account`.
-- **Several computers.** Sync on one computer before you play on another. Each computer then gets your progress from the site with its next `pull` or `sync`.
+- **Game accounts.** Each game account on the computer has its own saved file and so its own courses, progress and settings in the game. Import a course once for each game account that should have it.
+- **Several computers.** Each computer has its own copy. Import the course on each one.
 
 ## Controller use
 
@@ -261,28 +289,23 @@ With a keyboard, the number keys 1 to 6 pick an option in questions that offer a
 
 ## Privacy
 
-Skrongle keeps data on your computer in two places inside the game folder:
+Skrongle keeps its data on your computer in one file inside the game folder:
 
 | Where | What is in it | Who writes it |
 |---|---|---|
-| `Interface/AddOns/Skrongle_Courses/` | The courses you fetched from skrongle.com: lesson text, questions, vocabulary, and your progress as the site had it when the course was fetched. | The sync tool. The addon only reads it. |
-| `WTF/Account/<ACCOUNT>/SavedVariables/Skrongle.lua` | Your settings, your progress, the answers waiting to be sent (the lesson, the question, what you answered, whether it was right, and when), how long your flights took, and a random id for this install. | The game, when you reload, log out or quit. |
+| `WTF/Account/<ACCOUNT>/SavedVariables/Skrongle.lua` | Your settings, the courses you imported (lesson text, questions, vocabulary, and your progress as the site had it at the export), your progress in the game, the answers you gave (the lesson, the question, what you answered, whether it was right, and when), how long your flights took, and a random id for this install. | The game, when you reload, log out or quit. |
 
 The built-in course is part of the addon itself, in `Interface/AddOns/Skrongle/`.
 
-- **Nothing leaves your computer unless you send it.** The addon cannot use the network. Data goes to skrongle.com only when you run the sync tool, or upload the saved file yourself on the site.
-- **The built-in course is never sent**, even when you sync.
-- **Your token is never in the game folder.** The sync tool keeps it in your system's keychain and sends it only to skrongle.com. The addon never sees it. The [skrongle-wow README](sync-tool.md#what-it-does-with-your-token) has the details.
+- **Nothing leaves your computer.** The addon cannot use the network, and nothing else sends its data anywhere.
+- **Your skrongle.com token is never in the game.** The addon never sees it. An export does not contain it either.
 - The addon sends no chat messages and no messages to other players' addons.
-- The sync tool keeps a small config file outside the game folder. It holds the game folder's location and which courses you fetched, not the token.
 
 ## Uninstalling
 
 1. Quit the game.
 2. Delete `Interface/AddOns/Skrongle` in the game's `_forever_` folder.
-3. Delete `Interface/AddOns/Skrongle_Courses`, if you fetched courses.
-4. To erase your progress and settings in the game as well, delete `WTF/Account/<ACCOUNT>/SavedVariables/Skrongle.lua` for each game account, and `Skrongle.lua.bak` beside it if there is one.
+3. Delete `Interface/AddOns/Skrongle_Import`, if you made it.
+4. To erase your imported courses, progress and settings as well, delete `WTF/Account/<ACCOUNT>/SavedVariables/Skrongle.lua` for each game account, and `Skrongle.lua.bak` beside it if there is one.
 
-Progress that already reached skrongle.com stays on the site.
-
-If you used the sync tool, its own [uninstall steps](sync-tool.md#uninstall) remove the program, its config file and the stored token.
+Your courses and your progress on skrongle.com are not touched.

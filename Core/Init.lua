@@ -195,6 +195,7 @@ local DEFAULTS = {
 		flightOffers = true, textScale = 1.0, setupDone = false,
 	},
 	seq = 0, journal = {}, courses = {}, flights = {},
+	imports = {},   -- courses pasted in from skrongle.com exports (Core/Import.lua)
 };
 
 -- ns.Migrations[n] upgrades a saved table from schema n to n + 1.

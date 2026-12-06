@@ -1,5 +1,6 @@
 -- Guide.lua: the in-game instructions for bringing a course in from
--- skrongle.com. Four pages of text, turned with Back and Next.
+-- skrongle.com. Four pages of text, turned with Back and Next. On the last
+-- page Next becomes "Paste a course" and opens UI/Import.lua.
 --
 --   ns.Guide.Show() -> boolean   "/skrongle import" and the button on the settings page
 --   ns.Guide.Hide()
@@ -10,8 +11,9 @@
 -- in one and closes when one starts.
 --
 -- The text says what the site is and how a course gets from it into the game.
--- It names no plan or price and does not ask the player to sign up (spec #31,
--- rule 7). The long form is docs/guide.md.
+-- It names no plan or price (spec #31, rule 7). It does say that the site has
+-- a waiting list and whom to write to about it: the owner asked for that line.
+-- The long form is docs/guide.md.
 
 local addonName, ns = ...
 
@@ -31,27 +33,26 @@ local PARAGRAPH_GAP = 10;
 local PAGES = {
 	{ title = L["What skrongle.com is"], text = {
 		L["skrongle.com is a website for studying. It has ready-made courses and lets you write your own on any subject. It teaches a course in short lessons and brings each word back for review."],
-		L["This addon plays the same courses. A course you study on the site can be played here, and the answers you give in the game count on the site."],
-		L["The built-in course works without the site."],
+		L["This addon plays the same courses. The built-in course works without the site."],
+		L["skrongle.com has a waiting list for new accounts. To be moved to the front of the line, send this addon's author a message on CurseForge."],
 	} },
-	{ title = L["What you need"], text = {
-		L["The game does not let addons use the internet. A small program called skrongle-wow carries courses in and your answers out. It has no window: you run it in a terminal, outside the game."],
-		L["You need an account on skrongle.com with a course in it, and skrongle-wow."],
-		L["Download skrongle-wow from the addon's page:"],
+	{ title = L["Get your course out"], text = {
+		L["A course leaves the site as one file of text, called an export. It holds the lessons and, if you ask for it, your progress."],
+		L["The easiest way is an AI chat connected to Skrongle. On the site, open Courses and choose Connect your AI chat, then ask the chat to export your course with your progress."],
+		L["You can also download the export yourself with a token from your profile. The steps for both ways are on the addon's page:"],
 		"github.com/alexbeeken/skrongle-wow-addon",   -- L-ok (an address)
 	} },
-	{ title = L["Bring a course in"], text = {
-		L["1. On skrongle.com, open your profile and go to Connected apps. Click New token, give it both progress permissions and copy it."],
-		L["2. In a terminal, run skrongle-wow login and paste the token."],
-		L["3. Run skrongle-wow courses and note the id of your course."],
-		L["4. Run skrongle-wow pull <id>."],
-		L["5. Quit the game and start it again. A reload is not enough the first time."],
-		L["6. Choose the course under Active course in the settings, or type /skrongle course <id>."],
-	} },
 	{ title = L["Keep it in step"], text = {
-		L["The game saves your answers when you log out or reload. Run skrongle-wow sync after that. It sends them to the site and fetches what changed there."],
-		L["skrongle-wow watch does the same by itself for as long as it runs."],
+		L["The game cannot reach the site, so nothing moves by itself. To get new lessons or your progress from the site, export the course again and import it again. Answers you gave in the game are kept."],
+		L["Answers you give in the game stay on this computer for now. A tool that sends them to the site is being worked on."],
 		L["Questions that need drawing, audio or notation stay on the site. The rest of the course comes across."],
+	} },
+	{ title = L["Bring it into the game"], text = {
+		L["1. Open the export and copy all of its text."],
+		L["2. Press Paste a course below, click the box and paste."],
+		L["3. Press Import, then Reload."],
+		L["4. Choose the course under Active course in the settings, or type /skrongle course <id>."],
+		L["A very large course is slow to paste. The addon's page describes another way for those."],
 	} },
 };
 -- luacheck: pop
@@ -88,7 +89,7 @@ end
 local function Go(to)
 	page = math.max(1, math.min(#PAGES, to));
 	Guide.Refresh();
-	popup.Aim(page < #PAGES and nextButton or closeButton);
+	popup.Aim(nextButton);
 end
 
 local function Build()
@@ -132,7 +133,12 @@ local function Build()
 	nextButton:SetPoint("BOTTOMRIGHT", -24, 20);
 	nextButton:SetText(L["Next"]);
 	nextButton:SetScript("OnClick", function()
-		Go(page + 1);
+		if page < #PAGES then
+			Go(page + 1);
+		else
+			Guide.Hide();
+			ns.ImportWindow.Show();
+		end
 	end);
 
 	backButton = Theme.Button(frame, "SkrongleGuideBackButton", 90, 22);
@@ -143,7 +149,7 @@ local function Build()
 	end);
 
 	popup = ns.Panel.Popup(frame, Guide.Hide, function()
-		return page < #PAGES and nextButton or closeButton;
+		return nextButton;
 	end);
 end
 
@@ -175,7 +181,7 @@ function Guide.Refresh()
 	end
 
 	backButton:SetShown(page > 1);
-	nextButton:SetShown(page < #PAGES);
+	nextButton:SetText(page < #PAGES and L["Next"] or L["Paste a course"]);
 	if popup and frame:IsShown() then
 		popup.Update();
 	end

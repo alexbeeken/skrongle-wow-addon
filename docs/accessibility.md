@@ -2,7 +2,7 @@
 
 What Skrongle does so that more players can read and use it, and where it stops.
 
-Nothing on this page has been checked in the game yet. The parts that depend on the game's fonts are marked "not yet confirmed".
+Nothing on this page has been checked in the game yet. The parts that depend on the game's fonts are marked "not yet confirmed"; they wait for the in-game checks of issue #1.
 
 ## What is supported
 

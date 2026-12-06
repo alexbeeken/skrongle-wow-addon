@@ -17,6 +17,8 @@ Core\Init.lua
 Locale\enUS.lua
 Core\Text.lua
 Core\Course.lua
+Core\Json.lua
+Core\Import.lua
 Core\Progress.lua
 Core\Journal.lua
 Core\Record.lua
@@ -42,6 +44,7 @@ UI\Panel.lua
 UI\Settings.lua
 UI\Setup.lua
 UI\Guide.lua
+UI\Import.lua
 World\Gate.lua
 World\Flight.lua
 World\Plates.lua

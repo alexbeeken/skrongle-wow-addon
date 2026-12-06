@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Find the symptom, then read its cause and fix. The [user guide](guide.md) explains how each feature is meant to work. Messages printed by the sync tool are listed in the [skrongle-wow README](sync-tool.md#troubleshooting).
+Find the symptom, then read its cause and fix. The [user guide](guide.md) explains how each feature is meant to work.
 
 If nothing here helps, [report a bug](https://github.com/alexbeeken/skrongle-wow-addon/issues/new/choose). Never paste your skrongle.com token into a report.
 
@@ -18,10 +18,10 @@ If nothing here helps, [report a bug](https://github.com/alexbeeken/skrongle-wow
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| No questions appear at NPCs. | One of: Skrongle is off; the question for that kind of NPC is off (all four are off unless you chose the Committed pace); you are in combat; you answered that kind of NPC within the **Minutes between questions** time; or you have not finished a lesson yet, so there is nothing to ask. | `/skrongle on`. Check the four "Ask at" settings and the minutes setting (`/skrongle set` lists them). Finish a first lesson with `/skrongle lesson` or on a flight. |
+| No questions appear at NPCs. | One of: Skrongle is off; the question for that kind of NPC is off (all four are off unless you chose the Committed pace); you are in combat; you answered that kind of NPC within the **Minutes between questions** time; or the first lesson of the course has no question of a kind that can be asked at an NPC. | `/skrongle on`. Check the four "Ask at" settings and the minutes setting (`/skrongle set` lists them). |
 | No lesson is offered on a flight. | **Offer lessons on flights** is off, Skrongle is off, you were in combat at take-off, or another Skrongle window was open. | Check the settings. `/skrongle flight` shows the offer on the ground, and `/skrongle lesson` starts a lesson without it. |
 | "not during combat." | Lessons, sample exercises and the flight offer do not open in a fight. The same holds during a boss encounter, in an unfinished challenge-mode dungeon and in an unfinished battleground or arena match, even between fights. | Try again after the fight, or after the encounter or match. |
-| No words on nameplates. | One of: the game's enemy nameplates are off; **Words on enemy nameplates** is off; Skrongle is off; you are in a dungeon or raid and **Also in dungeons and raids** is off; you have not finished a lesson yet; or the limit of words at once is reached. | Turn on enemy nameplates in the game's options or with its key binding. Check the settings. Finish a first lesson. |
+| No words on nameplates. | One of: the game's enemy nameplates are off; **Words on enemy nameplates** is off; Skrongle is off; you are in a dungeon or raid and **Also in dungeons and raids** is off; the course has no vocabulary; or the limit of words at once is reached. | Turn on enemy nameplates in the game's options or with its key binding. Check the settings. |
 | Only some enemies have a word. | At most 8 enemies carry a word at once by default. Friendly units and dead enemies never do. | Raise **Most nameplate words at once** (up to 20). |
 | The meaning does not show when I target an enemy. | In some content the game hides from addons which unit you have targeted. The word has no meaning in the course, in rare cases. | Expected in that content. |
 | Words look like boxes or question marks, or letters are in the wrong order. | The course uses a script the game's fonts do not cover, or one the game cannot lay out (Arabic, Hebrew, Thai, Devanagari). The panel then shows a warning under the course title. | See [Scripts](accessibility.md#scripts) in the accessibility page for what is known to work. The addon cannot change the game's fonts. Please report which course language it is. |
@@ -30,19 +30,19 @@ If nothing here helps, [report a bug](https://github.com/alexbeeken/skrongle-wow
 | An error window appears, or chat says an action was blocked. | A bug. | Copy the error text. Type `/skrongle debug` and copy the lines it prints (they hold the version, load times and sizes; no character name, and only the first four characters of your install id). Note which other addons are enabled, then [report a bug](https://github.com/alexbeeken/skrongle-wow-addon/issues/new/choose). `/skrongle off` stops every question and nameplate word in the meantime. |
 | The game stutters, or logging in takes longer with Skrongle. | Not expected. A very large course, or thousands of answers waiting to sync, cost a moment at login. | Type `/skrongle debug` and report the lines it prints. `/skrongle set plates off` turns the nameplate words off; say whether that helps. |
 
-## Your own courses and syncing
+## Your own courses
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| My course does not show after `pull`. | The game finds new addon folders and new files only when it starts. Or the course addon is disabled, or the course is installed but not the active one. | Quit the game and start it again the first time; `/reload` is not enough. Enable `Skrongle Courses` in the addon list. Then `/skrongle course` lists your courses and `/skrongle course <id>` switches. |
-| Chat prints a line about a course at login, such as "A course file is malformed." or "The course … needs a newer version of Skrongle". | The course files are damaged, or were written for a newer addon. | Update Skrongle, then run `skrongle-wow pull` again and restart the game. |
-| The course shows but is old. | The course in the game folder was not refreshed, or the game has not loaded the new files. | Run `skrongle-wow sync`, then do what its last line says: `/reload`, or restart the game when files were added. |
-| My answers are not on the site. | The game has not written its saved file yet, or the sync tool has not run since. | Type `/reload` or log out, run `skrongle-wow sync`, then `/reload`. |
-| "N answers waiting to sync." never goes down. | The game learns what the site recorded only from the next fetch of the course, and reads it only when the interface loads. `push` alone does not fetch. | Run `skrongle-wow sync` (not only `push`), then `/reload`. |
+| The import window says the text is not a complete export. | Only part of the file was copied, or what was copied is not the export (for example a page of the site, or an error message from the download). | Open the export in a text editor, select all, copy, and paste again. It starts with `{` and ends with `}`. |
+| The import window says the export came in pieces. | An AI chat exported a large course, and the lesson text was left out. | Download the export by hand: see [Exporting a course](exporting-a-course.md). |
+| Pasting freezes the game for a long time. | The game takes a paste one character at a time. A course of several megabytes is slow. | Wait for it, or use the file way in the guide: [A very large course](guide.md#a-very-large-course). |
+| My course does not show after the import. | A new course is loaded only when the interface loads, and it is not the active course by itself. | Press **Reload** in the import window or type `/reload`. Then `/skrongle course` lists your courses and `/skrongle course <id>` switches. |
+| Chat prints a line about a course at login, such as "The course … needs a newer version of Skrongle". | The export was made for a newer addon. | Update Skrongle, then reload. |
+| The course shows but is old. | The game has the course as it was when you exported it. | Export it again and import it again. |
+| My answers are not on the site. | Nothing sends them yet. Answers you give in the game stay on this computer until the sync tool is published. | Expected for now. |
+| "N answers waiting to sync." never goes down. | The same. | Expected for now. |
 | The panel says "This course lives on this computer only." | The active course is the built-in one. It is never synced. | Expected. Switch course with `/skrongle course <id>` if you meant to study another. |
-| The sync tool says the token was refused. | The token expired or was revoked. | Create a new token on skrongle.com and run `skrongle-wow login`. |
-| The sync tool says the token lacks a permission. | The token was made without one of the two progress permissions. | Create a new token with both `progress:read` and `progress:write`, then run `skrongle-wow login`. |
-| The sync tool cannot find the game. | The game is not in the default folder. | Add `--wow-dir "<path to the _forever_ folder>"` to the command once. It is remembered. |
-| "The answer log is nearly full" or "is full". | The game holds at most 5,000 entries that are waiting to be sent. | Type `/reload`, run `skrongle-wow sync`, then `/reload` again. |
+| "The answer log is nearly full" or "is full". | The game holds at most 5,000 answers that are waiting to be sent, and nothing sends them yet. | Nothing is lost in the game as long as you do not import the course again. If you do, answers given after the log filled are not applied on top. |
 | I lost progress after a crash. | The game writes saved data only on `/reload`, logout or a normal quit. Whatever you answered since then was only in memory. | Nothing can bring it back. In long sessions, use **Save progress now** in the panel or type `/reload` now and then. |
 | My progress in a course went back after `/skrongle reset`. | For a course from skrongle.com, reset erases only what is on this computer. The site's progress returns with the course. | Expected. |

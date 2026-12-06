@@ -6,6 +6,8 @@ The newest version is at the top. Each release has a `## <version>` heading that
 
 First public beta, for WoW: Forever (interface 16001) only.
 
+- Import a course from skrongle.com inside the game: export it on the site, type `/skrongle import paste`, paste the text, press Import and reload. No other program is needed. `/skrongle import list` and `/skrongle import remove <id>` manage the imported courses.
+- Before you have finished a lesson, questions at NPCs and nameplate words come from the first lesson of the course. After that they come from every lesson you have finished, at once.
 - New exercise window, with teaching cards and ten kinds of exercise: pick one, true or false, typed answer, number, word pick, pair matching, flashcard, sorting, spot the mistake and build the sentence. It replaces the Palabra quiz.
 - Lessons: a few teaching cards, then mixed exercises, with a result at the end. A lesson can be paused and continued. `/skrongle lesson` starts or continues one.
 - Flight lessons: taking a flight path offers your paused lesson, your next lesson or a review. A lesson is paused when you land.
@@ -15,7 +17,7 @@ First public beta, for WoW: Forever (interface 16001) only.
 - A main panel (`/skrongle`, or the addon list by the minimap) with your goal, streak, lesson list and sync status.
 - A settings page in the game's Settings window, and `/skrongle set` for the same settings from chat.
 - A first-run setup: choose a pace, choose a course, try a sample question.
-- Instructions on importing courses from skrongle.com, in the game: the last row of the settings page, or `/skrongle import`.
+- Instructions on importing courses from skrongle.com, in the game: the last row of the settings page, or `/skrongle import`. They end with the import window.
 - Sync status in the panel, a "Save progress now" button and `/skrongle sync`.
 - No question opens in combat. One that is open when a fight starts closes and records nothing. The same holds during a boss encounter, in an unfinished challenge-mode dungeon and in an unfinished battleground or arena match.
 - A lesson you finished without passing is offered again by `/skrongle lesson` and the panel (**Repeat lesson**) until you pass it, also after `/reload`.

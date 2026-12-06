@@ -37,7 +37,7 @@ local HELP = {
 	L["/skrongle settings - open the settings page"],
 	L["/skrongle set - list every setting; /skrongle set <name> <value> changes one"],
 	L["/skrongle setup - run the first-time setup again"],
-	L["/skrongle import - how to bring in a course from skrongle.com"],
+	L["/skrongle import - how to bring in a course from skrongle.com; /skrongle import paste opens the box to paste it into"],
 	L["/skrongle test - show an exercise from your course now (nothing is recorded)"],
 	L["/skrongle test <kind> - show one kind of exercise, for example: /skrongle test card"],
 	L["/skrongle flight - show the lesson offer you get on a flight path"],
@@ -309,6 +309,36 @@ local function Debug()
 	print("  " .. (kb and (L["memory: %s KB"]):format(Whole(kb + 0.5)) or L["memory: not available"]));   -- L-ok (layout only)
 end
 
+-- import ---------------------------------------------------------------------------------
+-- "/skrongle import" shows the instructions, "paste" opens the window the
+-- export is pasted into, "list" and "remove <id>" manage what was imported.
+
+local function ImportCommand(argument)
+	local action, id = argument:match("^(%S*)%s*(.-)$");
+	action = action:lower();
+	if action == "paste" then
+		ns.ImportWindow.Show();
+	elseif action == "list" then
+		local list = ns.Import.List();
+		if #list == 0 then
+			ns.Print(L["no imported courses. Type /skrongle import for how to bring one in."]);
+			return;
+		end
+		ns.Print(L["imported courses:"]);
+		for i = 1, #list do
+			print(("  %s - %s"):format(Id(list[i].id), list[i].title));   -- L-ok (layout only)
+		end
+	elseif action == "remove" then
+		if ns.Import.Remove(id) then
+			ns.Print((L["%s is removed. It is gone from the game the next time the interface loads (/reload)."]):format(Id(id)));
+		else
+			ns.Print(L["no imported course has that id. /skrongle import list shows them."]);
+		end
+	else
+		ns.Guide.Show();
+	end
+end
+
 -- The command ----------------------------------------------------------------------------
 
 SLASH_SKRONGLE1 = "/skrongle";
@@ -339,7 +369,7 @@ SlashCmdList["SKRONGLE"] = function(message)
 	elseif command == "setup" then
 		ns.Setup.Show();
 	elseif command == "import" then
-		ns.Guide.Show();
+		ImportCommand(argument);
 	elseif command == "flight" then
 		ns.Flight.ShowOffer();
 	elseif command == "reset" then

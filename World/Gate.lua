@@ -320,8 +320,8 @@ local function Answered(gate, window, ask, result)
 		return;
 	end
 	-- Wrong: another question, until one is right or the player leaves.
-	local item = ns.Picker.Next(ask.course, { allow = ask.allow, avoid = ask.item })
-		or ns.Picker.Next(ask.course, { allow = ask.allow });
+	local item = ns.Picker.Next(ask.course, { allow = ask.allow, avoid = ask.item, first = true })
+		or ns.Picker.Next(ask.course, { allow = ask.allow, first = true });
 	if not (item and Ask(gate, window, ask, item)) then
 		-- Nothing left to ask, or the window refused: no gate.
 		if asking and asking.window == window then
@@ -389,7 +389,7 @@ local function Guard(key)
 		return nil;
 	end
 	local allow = Allowed();
-	local item = ns.Picker.Next(course.id, { allow = allow, avoid = lastItem });
+	local item = ns.Picker.Next(course.id, { allow = allow, avoid = lastItem, first = true });
 	if not item then
 		if not toldEmpty then
 			toldEmpty = true;

@@ -4,10 +4,9 @@ Skrongle is a World of Warcraft addon that lets you study while you play. It ask
 
 It is made for **WoW: Forever** only (TOC interface `16001`, client 1.60.x). It is not built for Classic or Retail.
 
-- [User guide](docs/guide.md): settings, how progress works, your own courses, syncing, privacy, uninstalling.
+- [User guide](docs/guide.md): settings, how progress works, importing your own courses, privacy, uninstalling.
 - [Troubleshooting](docs/troubleshooting.md): what to do when something does not work.
-- [The sync tool](docs/sync-tool.md): `skrongle-wow`, the optional program that carries courses in and answers out.
-- [Exporting a course](docs/exporting-a-course.md): getting a skrongle.com course out as a file.
+- [Exporting a course](docs/exporting-a-course.md): getting a skrongle.com course out as a file, to paste into the game with `/skrongle import paste`.
 - [Report a bug or suggest an idea](https://github.com/alexbeeken/skrongle-wow-addon/issues/new/choose).
 
 ## Install

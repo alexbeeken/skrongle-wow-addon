@@ -72,10 +72,10 @@ local SYNC_TONES = {
 
 local SAVE_TEXT = L["Save progress now"];
 local CONFIRM_TEXT = L["This reloads the interface so the game writes your answers to disk. It takes a few seconds."];
--- What has to happen outside the game afterwards (companion/README.md, "Everyday use").
+-- What the reload achieves. Nothing outside the game sends answers on yet (docs/guide.md).
 -- luacheck: push ignore 631
 local CONFIRM_NOTE =
-	L["Afterwards, send them with skrongle-wow sync on this computer (skrongle-wow watch does it by itself), then reload once more to load the result."];
+	L["Afterwards your answers are safe in the saved file on this computer. A tool that sends them on to the site is being worked on."];
 -- luacheck: pop
 local SAVE_TIP = L["Reloads the interface. The game writes your answers to disk only then, or when you log out."];
 local COMBAT_TIP = L["Not available in combat."];

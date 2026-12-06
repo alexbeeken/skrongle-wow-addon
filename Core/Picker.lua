@@ -78,7 +78,11 @@ end
 -- Pool and weights -----------------------------------------------------------------------
 
 -- The prepared lessons the learner has been taught, in course order.
-function Picker.Pool(courseId)
+-- With orFirst, a learner who has been taught nothing yet gets the first
+-- lesson of the course that is not skipped: questions at NPCs and the words
+-- on nameplates start there instead of waiting for a finished lesson. As soon
+-- as one lesson is taught, the pool is the taught lessons only.
+function Picker.Pool(courseId, orFirst)
 	local pool = {};
 	local headers = ns.Course.Lessons(courseId);
 	for i = 1, #headers do
@@ -87,6 +91,18 @@ function Picker.Pool(courseId)
 			local lesson = ns.Course.Lesson(courseId, lessonId);
 			if lesson then
 				pool[#pool + 1] = lesson;
+			end
+		end
+	end
+	if #pool == 0 and orFirst then
+		for i = 1, #headers do
+			local lessonId = headers[i].id;
+			if not ns.Progress.IsSkipped(courseId, lessonId) then
+				local lesson = ns.Course.Lesson(courseId, lessonId);
+				if lesson then
+					pool[1] = lesson;
+					break;
+				end
 			end
 		end
 	end
@@ -264,7 +280,7 @@ function Picker.Next(courseId, opts)
 	if not ns.Course.Get(courseId) then
 		return nil, "no-course";
 	end
-	local pool = Picker.Pool(courseId);
+	local pool = Picker.Pool(courseId, type(opts) == "table" and opts.first == true);
 	if #pool == 0 then
 		return nil, "nothing-seen";
 	end
@@ -343,7 +359,7 @@ end
 -- are listed. This may prepare every taught lesson; the caller caches it.
 function Picker.PlateWords(courseId, now)
 	local list = {};
-	local pool = Picker.Pool(courseId);
+	local pool = Picker.Pool(courseId, true);
 	if #pool == 0 then
 		return list;
 	end

@@ -7,7 +7,7 @@ How to get a course you study on skrongle.com out of the site as one JSON file, 
 
 Both give the same format, `skrongle-learning/1`. You can export any course you can open: your own, a built-in one, or one shared with you. Exporting only reads. It changes nothing on the site.
 
-**To play a course in the game you do not need this page.** `skrongle-wow pull <COURSE_ID>` exports the course and writes it into the game in one step; see [Using your own courses from skrongle.com](guide.md#using-your-own-courses-from-skronglecom). `skrongle-wow` does not read an export file you saved yourself. Export by hand when you want the file for something else: a backup, a look at what the game will get, a bug report, or another app.
+**To play a course in the game**, export it with its progress as described here, then paste it into the game: see [Using your own courses from skrongle.com](guide.md#using-your-own-courses-from-skronglecom). skrongle.com has a waiting list for new accounts; to be moved to the front of the line, send the addon's author a message on CurseForge.
 
 Written from the site's documentation as of 2026-11-30. If a button or a name on the site differs from this page, the site is right.
 
@@ -93,7 +93,7 @@ It should print something like `skrongle-learning/1 Spanish 101 lessons`.
 
 ### The editor's "Download all files" is something else
 
-A course you made has **Download all files** in its editor. That file is the course's source files, in another format, without progress, and only for your own courses. `skrongle-wow` and the importers described on the site do not read it. Use it to back up or move a course you wrote, not to export what you study.
+A course you made has **Download all files** in its editor. That file is the course's source files, in another format, without progress, and only for your own courses. The addon and the importers described on the site do not read it. Use it to back up or move a course you wrote, not to export what you study.
 
 ## With an AI chat (MCP)
 

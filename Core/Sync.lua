@@ -113,7 +113,7 @@ function Sync.Lines(courseId)
 	elseif age ~= nil and age < STALE_DAYS then
 		lines[#lines + 1] = { text = (L["Course updated %s ago."]):format(Count(age, L["day"], L["days"])), tone = "normal" };
 	elseif age ~= nil then
-		lines[#lines + 1] = { text = (L["Course updated %s ago. Run the Skrongle sync tool to refresh it."]):format(
+		lines[#lines + 1] = { text = (L["Course updated %s ago. Export it from skrongle.com and import it again to refresh it."]):format(
 			Count(age, L["day"], L["days"])), tone = "warn" };
 	end
 
