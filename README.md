@@ -32,12 +32,12 @@ In a clone the game's addon list shows the version as `@project-version@`. That 
 ## First five minutes
 
 1. Log in. A few seconds later the setup window appears.
-2. Pick a pace. **Casual** shows words on enemy nameplates and offers a lesson when you fly. **Committed** also asks a question before trainers, the auction house, quest turn-ins and flights.
+2. Pick a pace. **Casual** shows words on enemy nameplates and offers a lesson when you fly. **Committed** also asks a question before vendors, trainers, the auction house, flight masters and other NPCs.
 3. Pick a course. A new install has one, Adventurer's Spanish.
 4. Press **Try one** to see a sample question. Nothing you answer there is recorded.
 5. Take a flight path. Skrongle offers your first lesson; press **Start**. If you land before the end, the lesson is paused and offered again on your next flight.
 
-Questions at NPCs and words on nameplates only use lessons you have finished, so they start after your first lesson. You do not have to fly to take one: type `/skrongle lesson`.
+Questions at NPCs and words on nameplates use the lessons you have finished. Before you have finished any, they come from the first lesson of the course. You do not have to fly to take a lesson: type `/skrongle lesson`.
 
 ## Your own courses
 

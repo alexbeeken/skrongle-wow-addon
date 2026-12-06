@@ -2,6 +2,7 @@
 -- tab), and the one place a setting is changed from.
 --
 --   ns.Settings.LIST                 the settings, in page order (see DEFS below)
+--   ns.Settings.GATE_KEYS            the keys of the "Ask at ..." switches, one a kind of NPC
 --   ns.Settings.Find(name) -> def    by key ("gates.trainer") or short name ("trainer")
 --   ns.Settings.Get(key) -> value
 --   ns.Settings.Set(key, value) -> boolean   stores it (numbers are snapped to their steps),
@@ -38,17 +39,32 @@ local DEFS = {
 	{ key = "activeCourse", name = "course", kind = "course", default = "demo",
 		label = L["Active course"], tooltip = L["The course questions come from."] },
 	{ key = "questions", name = "questions", kind = "boolean", default = true,
-		label = L["Ask questions at NPCs"], tooltip = L["The switch over the four kinds of NPC below. Off asks at none of them."] },
+		label = L["Ask questions at NPCs"], tooltip = L["The switch over the kinds of NPC below. Off asks at none of them."] },
 	{ key = "gates.trainer", name = "trainer", kind = "boolean", default = false,
-		label = L["Ask at trainers"], tooltip = L["Answer a question before using a trainer."] },
+		label = L["Ask at trainers"], tooltip = L["Answer a question before using a class trainer or a profession trainer."] },
 	{ key = "gates.auction", name = "auction", kind = "boolean", default = false,
 		label = L["Ask at the auction house"], tooltip = L["Answer a question before using the auction house."] },
 	{ key = "gates.quest", name = "quest", kind = "boolean", default = false,
 		label = L["Ask at quest turn-ins"], tooltip = L["Answer a question before handing in a quest."] },
 	{ key = "gates.flight", name = "flight", kind = "boolean", default = false,
 		label = L["Ask at flight masters"], tooltip = L["Answer a question before choosing a flight."] },
-	{ key = "gateCooldown", name = "cooldown", kind = "number", default = 0, min = 0, max = 60, step = 5,
-		label = L["Minutes between questions at the same kind of NPC"], tooltip = L["0 asks every time."] },
+	{ key = "gates.merchant", name = "merchant", kind = "boolean", default = false,
+		label = L["Ask at vendors"], tooltip = L["Answer a question before buying, selling or repairing."] },
+	{ key = "gates.battlemaster", name = "battlemaster", kind = "boolean", default = false,
+		label = L["Ask at battlemasters"], tooltip = L["Answer a question before queueing at a battlemaster."] },
+	{ key = "gates.bank", name = "bank", kind = "boolean", default = false,
+		label = L["Ask at bankers"], tooltip = L["Answer a question before using your bank."] },
+	{ key = "gates.other", name = "other", kind = "boolean", default = false,
+		label = L["Ask at other NPCs"], tooltip = L["Answer a question before talking to any other NPC, such as an innkeeper, a guard or a stable master."] },
+	{ key = "gateCooldown", name = "cooldown", kind = "number", default = 0, min = 0, max = 60, step = 1,
+		zero = L["Every time"],
+		label = L["Minutes between questions at NPCs"],
+		tooltip = L["0 asks every time. Otherwise, after you complete the questions at one NPC, no NPC asks again for this many minutes."] },
+	{ key = "gateCount", name = "count", kind = "number", default = 1, min = 1, max = 10, step = 1,
+		label = L["Number of questions"], tooltip = L["How many questions an NPC asks in a row before you can use it."] },
+	{ key = "gateCorrect", name = "correct", kind = "boolean", default = true,
+		label = L["Require correct answer"],
+		tooltip = L["On: only a right answer counts, and a wrong one brings another question. Off: any answer counts."] },
 	{ key = "flightOffers", name = "flightoffers", kind = "boolean", default = true,
 		label = L["Offer lessons on flights"], tooltip = L["Offer your next lesson when a flight starts."] },
 	{ key = "plates", name = "plates", kind = "boolean", default = true,
@@ -66,9 +82,13 @@ local DEFS = {
 S.LIST = DEFS;
 
 local byKey, byName = {}, {};
+S.GATE_KEYS = {};
 for i = 1, #DEFS do
 	byKey[DEFS[i].key] = DEFS[i];
 	byName[DEFS[i].name] = DEFS[i];
+	if DEFS[i].key:find("^gates%.") then
+		S.GATE_KEYS[#S.GATE_KEYS + 1] = DEFS[i].key;
+	end
 end
 
 -- Which settings redraw the nameplate words.
@@ -285,7 +305,11 @@ local function AddSlider(category, def)
 		setting = Settings.RegisterAddOnSetting(category, Variable(def), field, tbl, "number", def.label, def.default);
 		options = Settings.CreateSliderOptions(def.min, def.max, def.step);
 		ShowValue(options, function(value)
-			return ("%d"):format(math.floor((tonumber(value) or 0) + 0.5));
+			local whole = math.floor((tonumber(value) or 0) + 0.5);
+			if whole == 0 and def.zero then
+				return def.zero;
+			end
+			return ("%d"):format(whole);
 		end);
 	end
 	Watch(setting, def);

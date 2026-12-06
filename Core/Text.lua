@@ -351,6 +351,51 @@ function Text.Scripts(s, into)
 	return found;
 end
 
+-- Special characters -------------------------------------------------------------------
+
+-- The letters and marks of a language that a keyboard for another language
+-- may lack, by the first part of its language tag. At most twelve each: that
+-- is what the row of buttons under a typed answer holds.
+local LANGUAGE_CHARS = {
+	es = { "á", "é", "í", "ó", "ú", "ü", "ñ", "¿", "¡" },
+	fr = { "à", "â", "ç", "é", "è", "ê", "ë", "î", "ï", "ô", "ù", "û" },
+	de = { "ä", "ö", "ü", "ß" },
+	pt = { "á", "à", "â", "ã", "ç", "é", "ê", "í", "ó", "ô", "õ", "ú" },
+	it = { "à", "è", "é", "ì", "ò", "ù" },
+	ca = { "à", "ç", "è", "é", "í", "ï", "ò", "ó", "ú", "ü" },
+	nl = { "é", "ë", "ï", "ó", "ö", "ü" },
+	sv = { "å", "ä", "ö" },
+	fi = { "ä", "ö", "å" },
+	da = { "æ", "ø", "å" },
+	no = { "æ", "ø", "å" },
+	nb = { "æ", "ø", "å" },
+	nn = { "æ", "ø", "å" },
+	pl = { "ą", "ć", "ę", "ł", "ń", "ó", "ś", "ź", "ż" },
+	tr = { "ç", "ğ", "ı", "ö", "ş", "ü" },
+	hu = { "á", "é", "í", "ó", "ö", "ő", "ú", "ü", "ű" },
+};
+local MAX_LANGUAGE_CHARS = 12;
+
+-- The special characters of the languages named by the tags ("es", "pt-BR",
+-- "FR"), those of the first language first, each character once, at most
+-- twelve. Empty for English and for a language not listed. A new table.
+function Text.LanguageChars(...)
+	local out, seen = {}, {};
+	for i = 1, select("#", ...) do
+		local tag = select(i, ...);
+		local chars = type(tag) == "string" and LANGUAGE_CHARS[(tag:match("^%a+") or ""):lower()] or nil;
+		if chars then
+			for j = 1, #chars do
+				if not seen[chars[j]] and #out < MAX_LANGUAGE_CHARS then
+					seen[chars[j]] = true;
+					out[#out + 1] = chars[j];
+				end
+			end
+		end
+	end
+	return out;
+end
+
 -- The names in `scripts` (a set from Text.Scripts) the game cannot display
 -- correctly, in Text.SCRIPTS order. Empty when there are none.
 function Text.UnsupportedScripts(scripts)

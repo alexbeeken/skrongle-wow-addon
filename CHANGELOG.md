@@ -2,6 +2,17 @@
 
 The newest version is at the top. Each release has a `## <version>` heading that is the git tag without its leading `v`. CurseForge shows this whole file as the changelog of every packaged file.
 
+## 0.9.0-beta2
+
+- Questions at more NPCs: vendors, battlemasters, bankers and every other NPC you talk to (innkeepers, guards, stable masters) each have a switch, next to trainers, the auction house, quest turn-ins and flight masters. "Ask at trainers" covers class trainers and profession trainers. If all four of the earlier switches were on, the new ones start on; otherwise they start off.
+- **Number of questions** (`/skrongle set count 3`): how many questions an NPC asks in a row, 1 to 10. The whole round counts as one.
+- **Require correct answer** (`/skrongle set correct off`): on, as before, only a right answer lets you through. Off, any answer does.
+- **Minutes between questions at NPCs** (`/skrongle set cooldown 10`) is now "every time" or 1 to 60 minutes, in steps of 1, and counts for every NPC together instead of each kind by itself. It starts when a round is complete.
+- Nothing is asked while you are dead or a ghost.
+- Typed answers have buttons for accented letters in every course in a language that uses them, not only in courses that list their own. Spanish, French, German, Portuguese, Italian, Catalan, Dutch, Swedish, Finnish, Danish, Norwegian, Polish, Turkish and Hungarian are covered.
+- The answers of pick-one, true-or-false and word-pick questions are the game's red buttons.
+- One round covers an NPC's other windows for two minutes, so an innkeeper who talks and then opens the shop asks once.
+
 ## 0.9.0-beta1
 
 First public beta, for WoW: Forever (interface 16001) only.

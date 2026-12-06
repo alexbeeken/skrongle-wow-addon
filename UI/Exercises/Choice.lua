@@ -1,8 +1,8 @@
 -- Choice.lua: the renderer for "pick one" questions (item kind "choice") and
 -- true-or-false questions (item kind "claim").
 --
--- The prompt at the top, then one button per option (up to six), numbered so
--- the digit keys choose them. A claim shows the two buttons True and False.
+-- The prompt at the top, then one red button per option (up to six), numbered
+-- so the digit keys choose them. A claim shows the two buttons True and False.
 -- Grading is ns.Grade.Choice. The renderer contract is at the top of
 -- UI/Window.lua.
 
@@ -63,7 +63,7 @@ function Choice.Build(parent)
 
 	for i = 1, MAX_BUTTONS do
 		local index = i;
-		local button = Theme.Option(view.frame, "SkrongleChoice" .. IndexText(i));
+		local button = Theme.Button(view.frame, "SkrongleChoice" .. IndexText(i));
 		button:SetScript("OnClick", function()
 			Pick(view, index);
 		end);

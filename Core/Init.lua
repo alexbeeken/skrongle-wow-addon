@@ -189,11 +189,14 @@ local DEFAULTS = {
 	schema = 1,
 	settings = {
 		enabled = true, activeCourse = "demo", pace = "casual",
-		gates = { trainer = false, auction = false, quest = false, flight = false },
-		gateCooldown = 0,
+		gates = { trainer = false, auction = false, quest = false, flight = false,
+			merchant = false, battlemaster = false, bank = false, other = false },
+		gateCooldown = 0,            -- minutes between rounds at NPCs; 0 asks every time
+		gateCount = 1,               -- questions in a round
+		gateCorrect = true,          -- only a right answer counts toward the round
 		plates = true, platesInInstances = false, plateMax = 8,
 		flightOffers = true, textScale = 1.0, setupDone = false,
-		questions = true,            -- the switch over the four gates (UI/Status.lua)
+		questions = true,            -- the switch over all the gates (UI/Status.lua)
 		badge = true, badgeAngle = 215,
 	},
 	seq = 0, journal = {}, courses = {}, flights = {},
@@ -238,12 +241,39 @@ local function Migrate(db)
 	end
 end
 
+-- 0.9.0-beta1 knew four kinds of NPC. A player who had all four switched on
+-- asked for questions everywhere there were any, so the kinds added since
+-- start switched on too. Runs once: afterwards the new switches exist.
+local OLD_GATES = { "trainer", "auction", "quest", "flight" };
+local NEW_GATES = { "merchant", "battlemaster", "bank", "other" };
+
+local function CarryGates(db)
+	local gates = type(db.settings) == "table" and db.settings.gates or nil;
+	if type(gates) ~= "table" then
+		return;
+	end
+	for i = 1, #NEW_GATES do
+		if gates[NEW_GATES[i]] ~= nil then
+			return;
+		end
+	end
+	for i = 1, #OLD_GATES do
+		if gates[OLD_GATES[i]] ~= true then
+			return;
+		end
+	end
+	for i = 1, #NEW_GATES do
+		gates[NEW_GATES[i]] = true;
+	end
+end
+
 ns.On("ADDON_LOADED", function(name)
 	if name ~= addonName then
 		return;
 	end
 	if type(SkrongleDB) ~= "table" then SkrongleDB = {}; end
 	Migrate(SkrongleDB);
+	CarryGates(SkrongleDB);
 	FillDefaults(SkrongleDB, DEFAULTS);
 	if type(SkrongleDB.installId) ~= "string" then
 		SkrongleDB.installId = NewInstallId();
