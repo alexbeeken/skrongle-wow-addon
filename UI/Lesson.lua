@@ -1,6 +1,8 @@
 -- Lesson.lua: runs a lesson session (Core/Session.lua) in the exercise window.
 --
--- A lesson is a list of steps: teaching cards, games, questions, vocabulary.
+-- A lesson is a list of steps: teaching cards for its rules and its words,
+-- and exercises on what the cards before them taught (the order is decided
+-- in Core/Session.lua).
 -- This file shows them one after another, and when the last one is answered
 -- it marks the lesson seen, records the run (which may pass the lesson) and
 -- shows a summary. Leaving at any step pauses: the session stays in the

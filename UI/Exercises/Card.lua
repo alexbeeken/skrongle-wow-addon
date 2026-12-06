@@ -4,6 +4,11 @@
 -- the course has one an example with its meaning. Nothing is asked; "Got it"
 -- moves on. It is also the smallest example of the renderer contract described
 -- at the top of UI/Window.lua.
+--
+-- A word card (item.words, from ns.Items.WordCard) introduces vocabulary
+-- instead: under the title "New words" each word stands with its meaning,
+-- and below it the example it is used in and what the example means. A
+-- lesson shows a word on such a card before any exercise asks for it.
 
 local addonName, ns = ...
 
@@ -14,10 +19,15 @@ local Theme = ns.Theme;
 local BUTTON_WIDTH, BUTTON_HEIGHT = 140, 28;
 
 -- Most lines each part may take, so a long card never runs into the button.
+-- word, wordExample and wordMeaning are the three parts of one word on a word
+-- card; with ns.Items.MAX_CARD_WORDS words of that many lines the card still
+-- ends above the button in both window sizes.
 local LINES = {
-	standalone = { title = 2, text = 8, example = 3, meaning = 2 },
-	compact = { title = 2, text = 6, example = 2, meaning = 1 },
+	standalone = { title = 2, text = 8, example = 3, meaning = 2, word = 2, wordExample = 2, wordMeaning = 2 },
+	compact = { title = 2, text = 6, example = 2, meaning = 1, word = 2, wordExample = 1, wordMeaning = 1 },
 };
+
+local ACCENT = "|cffffd100";     -- the theme's accent colour (the game's gold), for the word being taught
 
 local function Filled(text)
 	return type(text) == "string" and text:find("%S") ~= nil;
@@ -39,6 +49,20 @@ function Card.Build(parent)
 	view.example:SetTextColor(Theme.Color("accent"));
 	view.meaning = Theme.Label(view.frame, "GameFontHighlightSmall");
 	view.meaning:SetTextColor(Theme.Color("muted"));
+
+	-- The rows of a word card: the word with its meaning, its example, and
+	-- what the example means.
+	view.words = {};
+	for i = 1, ns.Items.MAX_CARD_WORDS do
+		local row = {};
+		row.word = Theme.Label(view.frame, "GameFontHighlight");
+		row.word:SetTextColor(Theme.Color("text"));
+		row.example = Theme.Label(view.frame, "GameFontHighlightSmall");
+		row.example:SetTextColor(Theme.Color("text"));
+		row.meaning = Theme.Label(view.frame, "GameFontHighlightSmall");
+		row.meaning:SetTextColor(Theme.Color("muted"));
+		view.words[i] = row;
+	end
 
 	view.button = Theme.Button(view.frame, "SkrongleCardNextButton", BUTTON_WIDTH, BUTTON_HEIGHT);
 	view.button:SetPoint("BOTTOM", view.frame, "BOTTOM", 0, 6);
@@ -77,11 +101,21 @@ function Card.Show(view, item, finish, ctx)
 		previous = label;
 	end
 
-	Place(view.title, item.title, lines.title, 0);
+	local words = type(item.words) == "table" and item.words or nil;
+	Place(view.title, Filled(item.title) and item.title or (words and L["New words"] or nil), lines.title, 0);
 	Place(view.text, item.text, lines.text, 10);
 	Place(view.example, item.example, lines.example, 12);
 	-- A meaning without its example says nothing.
 	Place(view.meaning, Filled(item.example) and item.exampleMeaning or nil, lines.meaning, 4);
+
+	for i = 1, #view.words do
+		local row = view.words[i];
+		local entry = words and type(words[i]) == "table" and words[i] or nil;
+		local shown = entry ~= nil and Filled(entry.term) and Filled(entry.meaning);
+		Place(row.word, shown and (ACCENT .. entry.term .. "|r  =  " .. entry.meaning) or nil, lines.word, 8);
+		Place(row.example, shown and entry.example or nil, lines.wordExample, 3);
+		Place(row.meaning, shown and Filled(entry.example) and entry.exampleMeaning or nil, lines.wordMeaning, 1);
+	end
 
 	view.finish = finish;
 	view.button:Enable();

@@ -24,6 +24,10 @@ local MIN_PAIRS, MAX_PAIRS = 3, 5;
 local MAX_SPOT_WORDS = 24;
 local MIN_BUILD_WORDS, MAX_BUILD_WORDS = 2, 12;
 
+-- Most words one teaching card introduces: what UI/Exercises/Card.lua has
+-- room for in the small window.
+Items.MAX_CARD_WORDS = 3;
+
 -- Quiz activity -> item kind. Any other activity makes no item.
 Items.QUESTION_KINDS = {
 	["choice.pick.text"] = "choice",
@@ -62,10 +66,11 @@ local function WordKey(lesson, entry)
 	return "w:" .. lesson.id .. ":" .. entry.term;
 end
 
--- The lesson's other vocabulary entries, in a shuffled order.
-local function Others(lesson, entry)
+-- The other entries of `pool`, or without a pool of the lesson's vocabulary,
+-- in a shuffled order.
+local function Others(lesson, entry, pool)
 	local others = {};
-	local vocabulary = type(lesson.vocabulary) == "table" and lesson.vocabulary or {};
+	local vocabulary = type(pool) == "table" and pool or (type(lesson.vocabulary) == "table" and lesson.vocabulary or {});
 	for i = 1, #vocabulary do
 		local other = vocabulary[i];
 		if IsEntry(other) and other ~= entry and other.term ~= entry.term then
@@ -173,7 +178,10 @@ end
 
 -- direction "term": the term is shown and the options are meanings.
 -- direction "meaning": the reverse. nil: chosen at random.
-function Items.WordPick(courseId, lesson, entry, direction)
+-- `pool`, when given, is the list of entries the wrong options are taken
+-- from instead of the whole vocabulary: a lesson session passes the words it
+-- has introduced so far.
+function Items.WordPick(courseId, lesson, entry, direction, pool)
 	if not IsLesson(lesson) or not IsEntry(entry) then
 		return nil;
 	end
@@ -188,7 +196,7 @@ function Items.WordPick(courseId, lesson, entry, direction)
 	local answer = entry[side];
 	local options = { answer };
 	local taken = { [ns.Text.Normalize(answer)] = true };
-	local others = Others(lesson, entry);
+	local others = Others(lesson, entry, pool);
 	for i = 1, #others do
 		if #options >= MAX_PICKS then
 			break;
@@ -213,7 +221,9 @@ function Items.WordPick(courseId, lesson, entry, direction)
 end
 
 -- Pair matching around `entry` (or the lesson's first word when it is nil).
-function Items.Match(courseId, lesson, entry)
+-- `pool`, when given, is the list of entries the other pairs are taken from,
+-- first come first, instead of the whole vocabulary in a shuffled order.
+function Items.Match(courseId, lesson, entry, pool)
 	if not IsLesson(lesson) then
 		return nil;
 	end
@@ -229,7 +239,17 @@ function Items.Match(courseId, lesson, entry)
 	local chosen = { entry };
 	local terms = { [ns.Text.Normalize(entry.term)] = true };
 	local meanings = { [ns.Text.Normalize(entry.meaning)] = true };
-	local others = Others(lesson, entry);
+	local others;
+	if type(pool) == "table" then
+		others = {};
+		for i = 1, #pool do
+			if IsEntry(pool[i]) and pool[i].term ~= entry.term then
+				others[#others + 1] = pool[i];
+			end
+		end
+	else
+		others = Others(lesson, entry);
+	end
 	for i = 1, #others do
 		if #chosen >= MAX_PAIRS then
 			break;
@@ -243,6 +263,11 @@ function Items.Match(courseId, lesson, entry)
 	end
 	if #chosen < MIN_PAIRS then
 		return nil;
+	end
+
+	if type(pool) == "table" then
+		-- The pool's order says which words to take, not where they stand.
+		Items.Shuffle(chosen);
 	end
 
 	local item = New("match", courseId, lesson, "m:" .. lesson.id);
@@ -363,5 +388,29 @@ function Items.Card(courseId, lesson, index, title, text, example, exampleMeanin
 	item.text = text;
 	item.example = example;
 	item.exampleMeaning = exampleMeaning;
+	return item;
+end
+
+-- A card that introduces vocabulary: up to Items.MAX_CARD_WORDS entries of
+-- the lesson, each shown with its meaning and its example. `index` tells the
+-- word cards of a lesson apart. nil when no entry can be shown.
+function Items.WordCard(courseId, lesson, index, entries)
+	if not IsLesson(lesson) or type(entries) ~= "table" then
+		return nil;
+	end
+	local words = {};
+	for i = 1, #entries do
+		if #words >= Items.MAX_CARD_WORDS then
+			break;
+		end
+		if IsEntry(entries[i]) then
+			words[#words + 1] = entries[i];
+		end
+	end
+	if #words == 0 then
+		return nil;
+	end
+	local item = New("card", courseId, lesson, "card:" .. lesson.id .. ":w" .. IndexText(index));
+	item.words = words;
 	return item;
 end

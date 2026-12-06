@@ -118,7 +118,13 @@ When you take a flight path, a small offer appears at the top of the screen. It 
 
 Press **Start** (or **Continue**) to begin, or **Not now**. The offer goes away by itself after 20 seconds. Skrongle times each flight, so from the second time you fly a route the offer also says about how long the flight is.
 
-A lesson is a few teaching cards followed by mixed exercises. At the end you see how many answers were right and whether the lesson is passed.
+A lesson teaches first and asks afterwards. Nothing is asked before a card in the same lesson has shown it:
+
+- Every rule of the lesson gets a teaching card. No question or rule game comes before the last of them.
+- New words come on word cards, two or three at a time, each with its meaning and an example. A word exercise follows each word card and uses only words you have been shown so far.
+- A question about a word is asked only after that word's card.
+
+A lesson from the bundled courses is 19 to 24 steps: about four rule cards, four or five word cards with their exercises, up to six rule games and four questions. A lesson with more words than fit introduces the first fifteen or so and asks only about those. At the end you see how many answers were right and whether the lesson is passed.
 
 ### Pausing and resuming
 
@@ -174,7 +180,7 @@ A lesson is made of teaching cards and ten kinds of exercise. A teaching card as
 
 | Exercise | What you do |
 |---|---|
-| Teaching card | Read a short rule with an example, then press **Got it**. |
+| Teaching card | Read a short rule with an example, or two or three new words with their meanings and examples, then press **Got it**. |
 | Pick one | Choose the right answer from up to six options. |
 | True or false | Decide whether a statement is right. |
 | Typed answer | Type the answer and press **Check** or Enter. Buttons under the box type the accented letters and marks of the course's language (á, ñ, ¿ and so on for Spanish). A course can list its own; otherwise they follow the language the course is in. Capital letters, extra spaces and punctuation at the ends do not matter. Accents do: an answer that is right apart from its accents is marked wrong, with the note "Check the accents." |
