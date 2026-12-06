@@ -1,0 +1,43 @@
+# Skrongle changelog
+
+The newest version is at the top. Each release has a `## <version>` heading that is the git tag without its leading `v`. CurseForge shows this whole file as the changelog of every packaged file.
+
+## 0.9.0-beta1
+
+First public beta, for WoW: Forever (interface 16001) only.
+
+- New exercise window, with teaching cards and ten kinds of exercise: pick one, true or false, typed answer, number, word pick, pair matching, flashcard, sorting, spot the mistake and build the sentence. It replaces the Palabra quiz.
+- Lessons: a few teaching cards, then mixed exercises, with a result at the end. A lesson can be paused and continued. `/skrongle lesson` starts or continues one.
+- Flight lessons: taking a flight path offers your paused lesson, your next lesson or a review. A lesson is paused when you land.
+- Questions at NPCs: trainers, the auction house, quest turn-ins and flight masters each have their own switch. All are off until you turn them on. Leave always closes the question.
+- Words from your course under enemy nameplates, with the meaning when you target the enemy.
+- Every window is drawn with the game's own window art, buttons and fonts.
+- A main panel (`/skrongle`, or the addon list by the minimap) with your goal, streak, lesson list and sync status.
+- A settings page in the game's Settings window, and `/skrongle set` for the same settings from chat.
+- A first-run setup: choose a pace, choose a course, try a sample question.
+- Instructions on importing courses from skrongle.com, in the game: the last row of the settings page, or `/skrongle import`.
+- Sync status in the panel, a "Save progress now" button and `/skrongle sync`.
+- No question opens in combat. One that is open when a fight starts closes and records nothing. The same holds during a boss encounter, in an unfinished challenge-mode dungeon and in an unfinished battleground or arena match.
+- A lesson you finished without passing is offered again by `/skrongle lesson` and the panel (**Repeat lesson**) until you pass it, also after `/reload`.
+- Text size: one setting from 80% to 160% for every Skrongle window and the nameplate words.
+- Right and wrong are never shown by colour alone: a tick or a cross, and a line through a wrong choice.
+- A warning in the panel when a course uses a script the game cannot display correctly (Arabic, Hebrew, Thai, Devanagari).
+- All of the addon's own text is in one table, ready for translations. English only for now.
+- `/skrongle debug` prints the version, load times and sizes for a bug report.
+- Restoring an older copy of the saved file no longer loses the answers given after it.
+- Every window can be used with a controller. Typed answers become answer tiles.
+- The optional `skrongle-wow` program brings your skrongle.com courses into the game and sends your answers back. It is a separate download.
+- `/skrongle gates on` and `/skrongle gates off` are gone. Use the settings, or `/skrongle set trainer on`.
+- User guide and troubleshooting pages.
+
+## 0.1.0
+
+First packaged build, for WoW: Forever (interface 16001) only. The course and progress groundwork is in place; the question window is still the original Palabra quiz and does not use it yet.
+
+- Renamed from Palabra to Skrongle. Progress saved by Palabra is not carried over.
+- Course packs written by the `skrongle-wow` companion are loaded and checked when the game starts.
+- Progress follows the same rules as skrongle.com: lessons, word strength and a daily goal.
+- Answers are kept in a journal and reconciled with the course pack at login.
+- Exercise items and a question picker choose what to ask next.
+- A bundled demo course, Adventurer's Spanish, works without a skrongle.com account.
+- The original Palabra quiz still asks a word at trainers, the auction house and quest turn-ins (`/skrongle gates on`, `/skrongle test`) until the new question windows replace it.

@@ -1,0 +1,19 @@
+# Packaging rules, read by CurseForge's automatic packager and by the
+# BigWigsMods packager (the GitHub workflow in .github/workflows/package.yml).
+#
+# The repository root is the addon folder: Skrongle.toc is in the root, and
+# everything in the root is packaged into a zip with one folder, Skrongle/,
+# except the entries under "ignore". Files and folders whose names start with
+# a dot (.github, .gitignore, this file) are left out by the packagers.
+#
+# If you add a file or folder to the root that is not part of the addon, add
+# it to "ignore" as well.
+package-as: Skrongle
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - README.md
+  - docs

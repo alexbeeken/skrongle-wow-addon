@@ -1,0 +1,49 @@
+## Interface: 16001
+## Title: Skrongle
+## Notes: Study anything while you play. Questions from your skrongle.com courses at NPCs, on flights and on enemy nameplates.
+## Author: Alex Beeken
+## Version: @project-version@
+## IconTexture: Interface\Icons\INV_Misc_Book_11
+## AddonCompartmentFunc: Skrongle_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Skrongle_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Skrongle_OnAddonCompartmentLeave
+## Category: Miscellaneous
+## SavedVariables: SkrongleDB
+## X-Curse-Project-ID: 0
+## X-Wago-ID: 0
+## X-License: AGPL-3.0
+
+Core\Init.lua
+Locale\enUS.lua
+Core\Text.lua
+Core\Course.lua
+Core\Progress.lua
+Core\Journal.lua
+Core\Record.lua
+Core\Sync.lua
+Core\Items.lua
+Core\Picker.lua
+Core\Grade.lua
+Core\Session.lua
+Core\Summary.lua
+UI\Theme.lua
+UI\Window.lua
+UI\Exercises\Card.lua
+UI\Exercises\Choice.lua
+UI\Exercises\Text.lua
+UI\Exercises\WordPick.lua
+UI\Exercises\Match.lua
+UI\Exercises\Flashcard.lua
+UI\Exercises\Sort.lua
+UI\Exercises\Spot.lua
+UI\Exercises\Build.lua
+UI\Lesson.lua
+UI\Panel.lua
+UI\Settings.lua
+UI\Setup.lua
+UI\Guide.lua
+World\Gate.lua
+World\Flight.lua
+World\Plates.lua
+Demo\Course.lua
+Slash.lua

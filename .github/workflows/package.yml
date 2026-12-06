@@ -1,0 +1,59 @@
+name: Package
+
+# Builds the addon zip the way a packager does and checks what is in it, on
+# every push and pull request. On a version tag it also attaches the zip to a
+# GitHub release.
+#
+# This workflow never uploads to CurseForge. CurseForge packages this
+# repository itself, through the webhook described in README.md. Do not add a
+# CurseForge token here: every file would be uploaded twice.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the GitHub release on a tag
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the packager reads the version from git history
+
+      - name: Check the tag and the changelog
+        if: github.ref_type == 'tag'
+        run: |
+          if ! printf '%s\n' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$'; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is not a version tag. Use v1.2.3, v1.2.3-beta1 or v1.2.3-alpha1."
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          if ! awk -v v="$version" '$1 == "##" && $2 == v { found = 1 } END { exit !found }' CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no '## $version' heading."
+            exit 1
+          fi
+
+      - name: Build the zip without uploading
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+          pandoc: false
+
+      - name: Check the zip
+        run: bash .github/check-zip.sh .release/Skrongle-*.zip ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+      - name: Attach the zip to a GitHub release
+        if: github.ref_type == 'tag'
+        uses: BigWigsMods/packager@v2
+        env:
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # "-p 0" and "-a 0" switch the CurseForge and Wago uploads off.
+          args: -p 0 -a 0
+          pandoc: false

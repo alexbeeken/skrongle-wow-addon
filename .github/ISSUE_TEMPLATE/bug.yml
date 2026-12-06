@@ -1,0 +1,68 @@
+name: Bug report
+description: Something in Skrongle or the skrongle-wow sync tool does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste your skrongle.com token.** Nobody needs it to help you.
+
+        Check [Troubleshooting](https://github.com/alexbeeken/skrongle-wow-addon/blob/main/docs/troubleshooting.md) first: your problem may be listed there with a fix.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you did, one step per line, so someone else can make it happen again.
+      placeholder: |
+        1. Opened a trainer with "Ask at trainers" on
+        2. Answered the question
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Output of /skrongle debug
+      description: Type `/skrongle debug` in the game and copy the lines it prints (version, load times, sizes). They hold no character name and only the first four characters of your install id. If the addon does not load at all, give the version shown beside Skrongle in the game's addon list instead. For the sync tool, also the output of `skrongle-wow --version`.
+      placeholder: |
+        Skrongle: debug:
+          version 0.9.0-beta1, schema 1, install 3fa9…
+          course demo: 5 lessons, loaded in 1.4 ms  (active)
+          login: 2.1 ms
+          ...
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text, if any
+      description: The full text of the game's error window, or of the sync tool's message.
+      render: text
+  - type: textarea
+    id: addons
+    attributes:
+      label: Other addons enabled
+      description: Especially nameplate, quest and action bar addons.
+  - type: dropdown
+    id: input
+    attributes:
+      label: How you play
+      options:
+        - Keyboard and mouse
+        - Controller
+        - Both
+    validations:
+      required: true
