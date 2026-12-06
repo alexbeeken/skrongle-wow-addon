@@ -3,8 +3,9 @@
 -- NPC gates, review rounds and nameplates all come here for "the next thing
 -- to ask". The picker only ever offers material from lessons the learner has
 -- been taught (seen, and not skipped), puts words that are due first, favours
--- lessons that are fading, and varies the kind of exercise. The items
--- themselves are built by ns.Items.
+-- lessons that are fading, and varies the kind of exercise. An exercise
+-- answered right ns.Progress.RIGHT_MAX times is retired and never offered. The
+-- items themselves are built by ns.Items.
 --
 -- Pure and read-only: saved data is read without creating records, and all
 -- randomness goes through ns.Random at the moment of use.
@@ -72,6 +73,8 @@ local function Options(opts)
 		allow = type(opts.allow) == "table" and opts.allow or nil,
 		avoid = type(opts.avoid) == "table" and opts.avoid or nil,
 		now = Num(opts.now) or ns.Now(),
+		-- tally.retired is set when a retired exercise was passed over.
+		tally = type(opts.tally) == "table" and opts.tally or nil,
 	};
 end
 
@@ -138,6 +141,12 @@ function Picker.Candidates(courseId, lesson, opts, allowRecent)
 		if (allow and allow[kind] ~= true) or key == avoidKey then
 			return;
 		end
+		if ns.Progress.IsRetired(courseId, key) then
+			if opts.tally then
+				opts.tally.retired = true;
+			end
+			return;
+		end
 		list[#list + 1] = { kind = kind, key = key, question = question, index = index };
 	end
 
@@ -194,7 +203,8 @@ local function WordItem(courseId, lesson, entry, opts)
 	return nil;
 end
 
--- An exercise for the longest-overdue word of a taught lesson, or nil.
+-- An exercise for the longest-overdue word of a taught lesson that is not
+-- retired, or nil.
 local function WordTurn(courseId, pool, opts)
 	local inPool = {};
 	for i = 1, #pool do
@@ -205,7 +215,13 @@ local function WordTurn(courseId, pool, opts)
 		local lesson = inPool[due[i].lesson];
 		local entry = lesson and ns.Course.Word(courseId, lesson.id, due[i].term) or nil;
 		if entry then
-			return WordItem(courseId, lesson, entry, opts);
+			local item = WordItem(courseId, lesson, entry, opts);
+			if item and not ns.Progress.IsRetired(courseId, item.key) then
+				return item;
+			end
+			if item and opts.tally then
+				opts.tally.retired = true;
+			end
 		end
 	end
 	return nil;
@@ -274,7 +290,8 @@ local function LessonItem(courseId, pool, opts, allowRecent)
 	return nil;
 end
 
--- Returns an item, or nil and "no-course", "nothing-seen" or "nothing-to-ask".
+-- Returns an item, or nil and "no-course", "nothing-seen", "all-answered"
+-- (there were exercises, and every one of them is retired) or "nothing-to-ask".
 -- opts: nil or { allow = set of kinds, avoid = the previous item, now = time }.
 function Picker.Next(courseId, opts)
 	if not ns.Course.Get(courseId) then
@@ -285,6 +302,7 @@ function Picker.Next(courseId, opts)
 		return nil, "nothing-seen";
 	end
 	opts = Options(opts);
+	opts.tally = {};
 
 	-- Word exercises and the others take turns.
 	local wordsLater = opts.avoid ~= nil and Items.WORD_KINDS[opts.avoid.kind] == true;
@@ -299,7 +317,7 @@ function Picker.Next(courseId, opts)
 	-- Last resort: questions answered right in the last day.
 	item = item or LessonItem(courseId, pool, opts, true);
 	if not item then
-		return nil, "nothing-to-ask";
+		return nil, opts.tally.retired and "all-answered" or "nothing-to-ask";
 	end
 	return item;
 end

@@ -18,8 +18,10 @@
 -- the rim. "/skrongle set badge off" hides it.
 --
 -- The window shows how the active course is going and has three switches:
--- everything, the questions at NPCs, and the lessons on flights. It may be
--- open in combat: nothing in it is protected.
+-- everything, the questions at NPCs, and the lessons on flights. Under them
+-- a button starts the next lesson (or continues or repeats one) on the spot,
+-- as "/skrongle lesson" does. The window may be open in combat: nothing in it
+-- is protected; the lesson button then only says that lessons wait.
 
 local addonName, ns = ...
 
@@ -34,7 +36,7 @@ local Theme = ns.Theme;
 
 local LOGO = "Interface\\AddOns\\Skrongle\\Art\\logo";
 
-local WIDTH, HEIGHT = 440, 404;
+local WIDTH, HEIGHT = 440, 440;
 local INNER = 392;
 local LEFT = (WIDTH - INNER) / 2;
 local BAR_HEIGHT = 14;
@@ -50,7 +52,7 @@ local BADGE_GAP = 4;             -- between the rim of the minimap and the badge
 local DEFAULT_ANGLE = 215;       -- degrees, anticlockwise from east: lower left
 
 local frame, popup;
-local stateLine, courseLine, bar, barFill, barText, closeButton, panelButton;
+local stateLine, courseLine, bar, barFill, barText, closeButton, panelButton, lessonButton;
 local statLines, switches = {}, {};
 
 -- Numbers ----------------------------------------------------------------------------------
@@ -200,6 +202,29 @@ local function Fill()
 		statLines[i]:SetText(lines[i] or "");
 	end
 	FillSwitches();
+
+	-- The same words as the panel's lesson button.
+	if summary and summary.resume then
+		lessonButton:SetText(L["Continue lesson"]);
+	elseif summary and summary.retryLesson then
+		lessonButton:SetText(L["Repeat lesson"]);
+	elseif summary and not summary.nextLesson then
+		lessonButton:SetText(L["All lessons taught"]);
+	else
+		lessonButton:SetText(L["Next lesson"]);
+	end
+	lessonButton:SetEnabled(summary ~= nil
+		and (summary.resume ~= nil or summary.retryLesson ~= nil or summary.nextLesson ~= nil));
+end
+
+-- Starts, continues or repeats a lesson where the player stands. The window
+-- makes way for the lesson and comes back when there was none to show.
+local function TakeLesson()
+	Status.Hide();
+	ns.Lesson.Command();
+	if not ns.Window.IsOpen() then
+		Status.Show();
+	end
 end
 
 local function Heading(text, top)
@@ -283,6 +308,10 @@ local function Build()
 	for i = 1, #SWITCHES do
 		BuildSwitch(i, 258 + (i - 1) * SWITCH_HEIGHT);
 	end
+
+	lessonButton = Theme.Button(frame, "SkrongleStatusLessonButton", INNER, 28);
+	lessonButton:SetPoint("TOPLEFT", LEFT, -350);
+	lessonButton:SetScript("OnClick", TakeLesson);
 
 	-- The controller's B button presses a button with "CloseButton" in its name.
 	closeButton = Theme.Button(frame, "SkrongleStatusCloseButton", 110, 22);

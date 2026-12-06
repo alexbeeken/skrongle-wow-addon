@@ -117,6 +117,37 @@ function Progress.Course(courseId)
 	return state;
 end
 
+-- Exercises answered right often enough -------------------------------------------------
+-- state.right[item key] counts the right answers to one exercise, on this
+-- computer. At RIGHT_MAX the exercise is retired: ns.Picker does not offer it
+-- again at NPCs or in reviews. A lesson still shows its own exercises. The
+-- counts go only when the progress of the course is erased.
+
+Progress.RIGHT_MAX = 3;
+
+-- One more right answer to the exercise with this key. Returns the new count.
+function Progress.CountRight(courseId, key)
+	local state = type(key) == "string" and Progress.Course(courseId) or nil;
+	if not state then
+		return 0;
+	end
+	if type(state.right) ~= "table" then state.right = {}; end
+	local count = Num(state.right[key], 0) + 1;
+	state.right[key] = count;
+	return count;
+end
+
+-- Read-only: creates nothing.
+function Progress.RightCount(courseId, key)
+	local state = Peek(courseId);
+	local right = state and type(state.right) == "table" and state.right or nil;
+	return right and key ~= nil and Num(right[key], 0) or 0;
+end
+
+function Progress.IsRetired(courseId, key)
+	return Progress.RightCount(courseId, key) >= Progress.RIGHT_MAX;
+end
+
 -- The record of a lesson, made on first use.
 function Progress.Lesson(courseId, lessonId)
 	local state = type(lessonId) == "string" and Progress.Course(courseId) or nil;
@@ -643,7 +674,7 @@ function Progress.Rebuild(course, events)
 	};
 	state.baseVersion = course.version;
 
-	-- state.recent is kept. A paused session is kept while its lesson exists.
+	-- state.recent and state.right are kept. A paused session is kept while its lesson exists.
 	if type(state.session) ~= "table" or not ns.Course.Lesson(course.id, state.session.lesson) then
 		state.session = nil;
 	end

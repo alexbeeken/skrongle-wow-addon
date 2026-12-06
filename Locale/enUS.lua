@@ -190,6 +190,12 @@ local KEYS = {
 	"The size of Skrongle's windows and nameplate words.",
 	"the settings open when you are out of combat.",
 	"settings page unavailable, use /skrongle set",
+	"Reset progress",
+	"Reset",
+	"Erase your progress in the active course on this computer. Questions you have answered right three times are asked again.",
+	"Erase your progress in %s on this computer? Questions you have answered right three times will be asked again.",
+	"Erase",
+	"type /skrongle reset to erase your progress.",
 	"Instructions on importing courses",
 	"Show",
 	"How to bring a course from skrongle.com into the game.",
@@ -279,6 +285,7 @@ local KEYS = {
 	-- World/Gate.lua
 	"Answer to continue",
 	"no questions yet. Type /skrongle lesson to learn your first lesson.",
+	"you have no more questions left. Complete a new lesson to get more questions.",
 	-- World/Flight.lua
 	"about 1 minute",
 	"about %d minutes",

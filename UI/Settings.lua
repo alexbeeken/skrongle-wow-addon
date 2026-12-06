@@ -10,8 +10,9 @@
 --   ns.Settings.Changed(key)         makes a changed setting take effect now
 --   ns.Settings.Open() -> boolean    opens the page
 --
--- The page ends with a button, "Instructions on importing courses", that
--- opens UI/Guide.lua.
+-- The page ends with two buttons: "Reset progress", which after a yes
+-- erases the progress of the active course on this computer (ns.EraseProgress,
+-- Slash.lua), and "Instructions on importing courses", which opens UI/Guide.lua.
 --   ns.Settings.categoryID           the page's id; nil when the page could not be made
 --
 -- Everything is stored in ns.db.settings. The active course is the one
@@ -335,22 +336,50 @@ local function AddCourseList(category, def)
 	end, def.tooltip);
 end
 
--- A row at the end of the page with a button that opens the instructions
--- (UI/Guide.lua). The page works without it: a client that lacks the game's
--- button row, or refuses it, just has no such row, and "/skrongle import"
--- shows the same text.
-local function AddGuideButton(layout)
+-- A row at the end of the page with a button. The page works without it: a
+-- client that lacks the game's button row, or refuses it, just has no such
+-- row, and the slash command does the same ("/skrongle import", "/skrongle reset").
+local function AddButton(layout, label, text, tooltip, onClick)
 	if type(layout) ~= "table" or type(layout.AddInitializer) ~= "function"
 		or type(CreateSettingsButtonInitializer) ~= "function" then
 		return false;
 	end
 	return (pcall(function()
-		layout:AddInitializer(CreateSettingsButtonInitializer(L["Instructions on importing courses"], L["Show"],
-			function()
-				ns.Guide.Show();
-			end,
-			L["How to bring a course from skrongle.com into the game."], true));
+		layout:AddInitializer(CreateSettingsButtonInitializer(label, text, onClick, tooltip, true));
 	end));
+end
+
+-- Asks, in one of the game's own yes-or-no dialogs, whether to erase the
+-- progress of the active course. Where the game has no such dialog, or it
+-- will not open, the chat command is pointed to instead.
+local RESET_DIALOG = "SKRONGLE_RESET_PROGRESS";
+
+local function AskReset()
+	local course = ns.Course.Active();
+	if not course then
+		ns.Print(L["no course is installed."]);
+		return;
+	end
+	local shown = false;
+	if type(StaticPopupDialogs) == "table" and type(StaticPopup_Show) == "function" then
+		pcall(function()
+			if not StaticPopupDialogs[RESET_DIALOG] then
+				StaticPopupDialogs[RESET_DIALOG] = {
+					text = L["Erase your progress in %s on this computer? Questions you have answered right three times will be asked again."],
+					button1 = L["Erase"], button2 = L["Cancel"],
+					OnAccept = function(_, courseId)
+						ns.EraseProgress(courseId);
+					end,
+					timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true, preferredIndex = 3,
+				};
+			end
+			-- The fourth argument is handed to OnAccept.
+			shown = StaticPopup_Show(RESET_DIALOG, course.title, nil, course.id) ~= nil;
+		end);
+	end
+	if not shown then
+		ns.Print(L["type /skrongle reset to erase your progress."]);
+	end
 end
 
 local function Register()
@@ -374,7 +403,14 @@ local function Register()
 		end
 		variables[def.key] = Variable(def);
 	end
-	AddGuideButton(layout);
+	AddButton(layout, L["Reset progress"], L["Reset"],
+		L["Erase your progress in the active course on this computer. Questions you have answered right three times are asked again."],
+		AskReset);
+	AddButton(layout, L["Instructions on importing courses"], L["Show"],
+		L["How to bring a course from skrongle.com into the game."],
+		function()
+			ns.Guide.Show();
+		end);
 	Settings.RegisterAddOnCategory(category);
 	return category:GetID();
 end

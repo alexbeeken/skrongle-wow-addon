@@ -201,6 +201,36 @@ end
 -- reset ----------------------------------------------------------------------------------
 -- Local only: what skrongle.com already holds cannot be taken back from here.
 
+-- Erases the progress of the course on this computer and says so. Also the
+-- counts of right answers, so retired questions are asked again.
+-- For "/skrongle reset confirm" and the Reset button of the settings page.
+function ns.EraseProgress(courseId)
+	local course = ns.Course.Get(courseId);
+	if not course or not ns.db or type(ns.db.courses) ~= "table" then
+		return false;
+	end
+	-- A lesson on screen belongs to the progress that is going away.
+	if ns.Lesson and ns.Lesson.IsRunning() then
+		ns.Window.Close();
+	end
+	ns.db.courses[course.id] = nil;
+	ns.Journal.Forget(course.id);
+	if ns.Plates then
+		ns.Plates.Refresh();
+	end
+	if ns.Panel then
+		ns.Panel.Refresh();
+	end
+	if ns.Status then
+		ns.Status.Refresh();
+	end
+	ns.Print(L["Progress erased."]);
+	if course.source == "site" then
+		ns.Print(L["Progress already on skrongle.com is not touched: it returns the next time the course is loaded or imported."]);
+	end
+	return true;
+end
+
 local function Reset(argument)
 	local course = ns.Course.Active();
 	if not course then
@@ -223,21 +253,7 @@ local function Reset(argument)
 		ns.Print(L["Nothing was erased. Type /skrongle reset first, then /skrongle reset confirm within 30 seconds."]);
 		return;
 	end
-	-- A lesson on screen belongs to the progress that is going away.
-	if ns.Lesson and ns.Lesson.IsRunning() then
-		ns.Window.Close();
-	end
-	ns.db.courses[course.id] = nil;
-	ns.Journal.Forget(course.id);
-	if ns.Plates then
-		ns.Plates.Refresh();
-	end
-	if fromSite then
-		ns.Print(L["Progress erased."]);
-		ns.Print(L["Progress already on skrongle.com is not touched: it returns the next time the course is loaded or imported."]);
-	else
-		ns.Print(L["Progress erased."]);
-	end
+	ns.EraseProgress(course.id);
 end
 
 -- debug ---------------------------------------------------------------------------------

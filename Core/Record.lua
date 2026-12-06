@@ -13,7 +13,10 @@
 --
 -- An item with record = false produces nothing.
 --
--- Pure: nothing here touches saved data; ns.Journal does.
+-- Apply also counts a right answer toward retiring the exercise
+-- (ns.Progress.CountRight): three right answers and it is not asked again.
+--
+-- Pure: nothing here touches saved data; ns.Journal and ns.Progress do.
 
 local addonName, ns = ...
 
@@ -78,6 +81,9 @@ function Record.Apply(item, result)
 	for i = 1, #plan do
 		local step = plan[i];
 		ns.Journal[step.fn](unpack(step.args, 1, MAX_ARGS));
+	end
+	if #plan > 0 and item.kind ~= "card" and type(result) == "table" and result.correct == true then
+		ns.Progress.CountRight(item.course, item.key);
 	end
 	return plan;
 end
