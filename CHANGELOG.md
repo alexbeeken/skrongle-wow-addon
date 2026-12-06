@@ -6,6 +6,9 @@ The newest version is at the top. Each release has a `## <version>` heading that
 
 - skrongle.com's Spanish and French courses come with the addon: 101 and 75 lessons, with no account and no export. Choose one in the setup, in the settings or with `/skrongle course spanish` or `/skrongle course french`. Adventurer's Spanish stays as a short sampler.
 - If you import your own copy of Spanish or French from skrongle.com, it replaces the built-in one, with the progress the site holds and with sync.
+- A lesson teaches before it asks. Every rule of the lesson gets a card, and new words are shown three at a time on a "New words" card before any exercise uses them. A question waits until the words it is about have been shown. A lesson is now 19 to 24 steps.
+- An introduction at your first login with the addon: how Skrongle works and where things are, then your pace and course, then **Start your first lesson**. It appears at login once and never again; `/skrongle setup` shows it on request. It replaces the first-run setup and its sample question.
+- NPCs ask nothing before your first lesson: questions are for review. Instead, and also when every question has been answered right three times, a small notice at the top of the screen says "You have no more questions left. Complete a new lesson to get more questions." with a button that starts the lesson (**Take your first lesson**, **Next lesson**, **Continue lesson** or **Repeat lesson**). It does not block the NPC and goes away by itself. Nameplate words still start with the first lesson.
 
 ## 0.9.0-beta3
 

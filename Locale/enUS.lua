@@ -356,14 +356,13 @@ local KEYS = {
 	"journal: %s of %s events",
 	"nameplate words in use: %s (%s made)",
 	"memory: %s KB",
-	"memory: not available",	"/skrongle import - how to bring in a course from skrongle.com; /skrongle import paste opens the box to paste it into",
+	"memory: not available",
 	"no imported courses. Type /skrongle import for how to bring one in.",
 	"imported courses:",
 	"%s is removed. It is gone from the game the next time the interface loads (/reload).",
 	"no imported course has that id. /skrongle import list shows them.",
 	"/skrongle status - open the status window: progress, statistics and the on and off switches",
 	"/skrongle import - how to bring in a course from skrongle.com; /skrongle import paste opens the box to paste it into",
-	"memory: not available",
 };
 -- luacheck: pop
 
