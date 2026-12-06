@@ -63,6 +63,8 @@ Every setting can also be changed from chat. `/skrongle set` lists them with the
 
 On/off settings take `on` or `off`.
 
+The page ends with two buttons: **Reset progress** (see [How progress works](#how-progress-works)) and **Instructions on importing courses**.
+
 ## The panel
 
 `/skrongle` opens the panel. So does clicking Skrongle in the addon list by the minimap. The panel shows:
@@ -101,6 +103,8 @@ How it goes:
 - One NPC often shows two windows in a row: an innkeeper talks and then opens the shop, and handing in a quest shows two. One round covers the same NPC for two minutes.
 - Questions come from the lessons you have finished, and each lesson you finish joins them at once. Before you have finished any, they come from the first lesson of the course.
 - Flashcards are never used here, since you grade them yourself.
+- A question you have answered right three times is not asked again, at NPCs or in a review. Answers given in a lesson count too. A lesson still shows its own questions when you take or repeat it.
+- When every question from your lessons has been answered right three times, NPCs ask nothing and chat says: "you have no more questions left. Complete a new lesson to get more questions." Resetting your progress brings the questions back.
 
 Mailboxes are never gated. A kind of NPC that opens no window of its own in the game has nothing for the question to cover, and is not gated either.
 
@@ -162,7 +166,7 @@ Skrongle follows the same rules as skrongle.com.
 
 `/skrongle stats` prints these numbers in one line.
 
-`/skrongle reset` erases your progress in the active course on this computer. It asks you to confirm with `/skrongle reset confirm` within 30 seconds. For a course from skrongle.com, progress the site already holds is not touched and returns the next time the course is loaded.
+`/skrongle reset` erases your progress in the active course on this computer. It asks you to confirm with `/skrongle reset confirm` within 30 seconds. The **Reset progress** row at the end of the settings page does the same, after a yes-or-no question. Either way, questions you had answered right three times are asked again. For a course from skrongle.com, progress the site already holds is not touched and returns the next time the course is loaded.
 
 ## Exercise types
 
@@ -195,6 +199,8 @@ Skrongle puts a small round badge with its logo on the rim of the minimap.
 - **Drag it** to move it along the rim. `/skrongle set badge off` hides it; the setting is also on the settings page.
 
 The status window shows the active course with a bar of lessons passed, today's points against your goal, your streak, words collected and due, how many answers you have given and what share was right, and the lesson that comes next.
+
+A wide button under the switches takes a lesson where you stand, without a flight: **Next lesson**, **Continue lesson** when one is paused, or **Repeat lesson** when one was not passed. It does what `/skrongle lesson` does.
 
 It also has three switches:
 

@@ -50,6 +50,8 @@
 --   * Leave (the button, Escape, the controller's B) always closes the
 --     question and the NPC window with it.
 --   * When there is nothing to ask, or anything here fails, there is no gate.
+--     When that is because every question has been answered right three
+--     times, a line in chat says so, once until there are questions again.
 --   * The marks can only be changed out of combat. One that could not be
 --     removed because a fight started is removed when the fight ends, and a
 --     watch removes any mark whose question is no longer on screen.
@@ -144,6 +146,7 @@ local state = { lastPass = nil, questPass = nil, npcPass = nil };
 local asking;                    -- { key, window } while a gate question is on screen
 local lastItem;                  -- the previous gate item, so the next one differs
 local toldEmpty = false;         -- the "no questions yet" line was printed
+local toldDone = false;          -- the "no more questions left" line was printed since the last question
 local fighting = false;          -- between PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
 local watching = false;
 
@@ -395,6 +398,14 @@ local function Allowed()
 	return allow;
 end
 
+-- Every question there is has been answered right often enough to be retired.
+local function TellDone()
+	if not toldDone then
+		toldDone = true;
+		ns.Print(L["you have no more questions left. Complete a new lesson to get more questions."]);
+	end
+end
+
 -- The player left: Leave, Escape, the NPC window closed, or combat began.
 local function Left(gate, window)
 	if asking and asking.window == window then
@@ -436,8 +447,14 @@ local function Answered(gate, window, ask, result)
 	end
 	-- The next question of the round, or another one after a wrong answer
 	-- that did not count: until the round is complete or the player leaves.
-	local item = ns.Picker.Next(ask.course, { allow = ask.allow, avoid = ask.item, first = true })
-		or ns.Picker.Next(ask.course, { allow = ask.allow, first = true });
+	local item = ns.Picker.Next(ask.course, { allow = ask.allow, avoid = ask.item, first = true });
+	local why;
+	if not item then
+		item, why = ns.Picker.Next(ask.course, { allow = ask.allow, first = true });
+	end
+	if not item and why == "all-answered" then
+		TellDone();
+	end
 	if not (item and Ask(gate, window, ask, item)) then
 		-- Nothing left to ask, or the window refused: no gate.
 		if asking and asking.window == window then
@@ -469,6 +486,7 @@ Ask = function(gate, window, ask, item)
 		end,
 	});
 	if ok and opened == true then
+		toldDone = false;
 		StartWatch();
 		return true;
 	end
@@ -513,7 +531,15 @@ local function Guard(key)
 		return nil;
 	end
 	local allow = Allowed();
-	local item = ns.Picker.Next(course.id, { allow = allow, avoid = lastItem, first = true });
+	local item, why = ns.Picker.Next(course.id, { allow = allow, avoid = lastItem, first = true });
+	if not item then
+		-- The one asked last may be the only one left.
+		item, why = ns.Picker.Next(course.id, { allow = allow, first = true });
+	end
+	if not item and why == "all-answered" then
+		TellDone();
+		return nil;
+	end
 	if not item then
 		if not toldEmpty then
 			toldEmpty = true;

@@ -2,6 +2,13 @@
 
 The newest version is at the top. Each release has a `## <version>` heading that is the git tag without its leading `v`. CurseForge shows this whole file as the changelog of every packaged file.
 
+## 0.9.0-beta3
+
+- The status window (click the badge on the minimap) has a lesson button: **Next lesson**, **Continue lesson** or **Repeat lesson**. Take a lesson where you stand, without a flight.
+- A question you have answered right three times is not asked again at NPCs or in reviews. A lesson still shows its own questions.
+- When every question has been answered right three times, chat says "you have no more questions left. Complete a new lesson to get more questions." and NPCs ask nothing.
+- **Reset progress** at the end of the settings page erases your progress in the active course on this computer, after a yes-or-no question, as `/skrongle reset` does. The retired questions are asked again.
+
 ## 0.9.0-beta2
 
 - Questions at more NPCs: vendors, battlemasters, bankers and every other NPC you talk to (innkeepers, guards, stable masters) each have a switch, next to trainers, the auction house, quest turn-ins and flight masters. "Ask at trainers" covers class trainers and profession trainers. If all four of the earlier switches were on, the new ones start on; otherwise they start off.
