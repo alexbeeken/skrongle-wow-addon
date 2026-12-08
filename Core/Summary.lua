@@ -3,7 +3,8 @@
 --   ns.Summary.Course(courseId, now) -> table, or nil for an unknown course
 --     {
 --       id = string, title = string, source = "site" | "bundled",
---       lessonsTotal = n, lessonsSeen = n, lessonsPassed = n,
+--       lessonsTotal = n, lessonsSeen = n, lessonsPassed = n,   -- the total leaves out the skipped lessons
+--       lessonsSkipped = n,      -- before the lesson the learner starts at, and never studied
 --       wordsDue = n, wordsCollected = n,
 --       goalPoints = n,          -- may be fractional; floor it for display
 --       goalOf = n, streak = n,
@@ -118,7 +119,9 @@ function Summary.Course(courseId, now)
 		id = course.id,
 		title = course.title,
 		source = course.source,
-		lessonsTotal = counts.lessons,
+		-- As on the site, the totals leave the skipped lessons out.
+		lessonsTotal = counts.lessons - counts.skipped,
+		lessonsSkipped = counts.skipped,
 		lessonsSeen = counts.seen,
 		lessonsPassed = counts.passed,
 		wordsDue = #ns.Progress.DueWords(courseId, now),

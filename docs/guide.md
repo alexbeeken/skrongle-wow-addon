@@ -23,7 +23,7 @@ Contents:
 
 ### Pace
 
-A few seconds after your first login with the addon, an introduction appears. It has three steps: how Skrongle works and where things are, a pace, and a course with a button that starts your first lesson. It appears by itself only that once, even if you close it half way or reload; `/skrongle setup` shows it again.
+A few seconds after your first login with the addon, an introduction appears. It has four steps: how Skrongle works and where things are, a pace, a course, and [where to start it](#where-to-start), with a button that starts your first lesson. It appears by itself only that once, even if you close it half way or reload; `/skrongle setup` shows it again.
 
 The second step asks how much Skrongle should ask of you.
 
@@ -75,6 +75,7 @@ The page ends with two buttons: **Reset progress** (see [How progress works](#ho
 - a bar for today's goal;
 - three buttons: **Next lesson** (or **Continue lesson** when one is paused), **Review** (one question from what you have learned) and **Settings**;
 - the lesson list, with a word beside each lesson: New, Started, Passed, Mastered, Practise or Skipped;
+- **Where to start**, under the list: the level or lesson the course starts at, and the placement test (see [Where to start](#where-to-start));
 - the sync lines (see [Keeping a course up to date](#keeping-a-course-up-to-date)).
 
 The panel can be open in combat, but its lesson and review buttons do nothing until the fight is over.
@@ -177,6 +178,25 @@ Skrongle follows the same rules as skrongle.com.
 `/skrongle stats` prints these numbers in one line.
 
 `/skrongle reset` erases your progress in the active course on this computer. It asks you to confirm with `/skrongle reset confirm` within 30 seconds. The **Reset progress** row at the end of the settings page does the same, after a yes-or-no question. Either way, questions you had answered right three times are asked again. For a course from skrongle.com, progress the site already holds is not touched and returns the next time the course is loaded.
+
+### Where to start
+
+If you already know the beginning of a course, start further in. Press **Where to start** under the lesson list of the panel, or type `/skrongle start`. The last step of the introduction is the same chooser.
+
+- **A level.** Spanish and French are divided into levels (A1 to C2). Pick one and you start at its first lesson.
+- **A lesson.** **Pick a lesson** lists every lesson of the course; pick the one to start at. A course without levels, such as Adventurer's Spanish, shows this list straight away.
+- **The placement test.** Spanish and French have one: **Take the placement test**. It asks three questions from each level, drawn from that level's lessons, in order. It ends with the first level in which you answer something wrong, and that level is where you start. With every answer right, you start at the level after the last one tested. Its answers are not recorded as progress. Afterwards the level it found is chosen; you can pick another. Leaving the test half way changes nothing.
+
+The lessons before your start are **skipped**. This follows the rules of a starting level on skrongle.com:
+
+- Nothing is marked as passed and no score is given. You start with no points.
+- Skipped lessons are left out of your next lessons, of questions at NPCs, of reviews and of nameplate words. The lesson list shows them as **Skipped**, and the totals ("3 of 80 lessons passed") leave them out.
+- A skipped lesson you study anyway is yours from then on, like any other lesson.
+- Moving the start changes nothing else. Passes, mastery, collected words and your streak stay. Moving it back to the beginning brings the skipped lessons back as new.
+
+`/skrongle reset` and **Reset progress** also put the start back at the beginning.
+
+For a course you brought in from skrongle.com, choose the level on the site (the gear on its Courses page) and bring the course in again; the game shows the lessons the site skipped and does not change them.
 
 ## Exercise types
 

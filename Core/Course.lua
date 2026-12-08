@@ -33,6 +33,7 @@ local MAX_WORDS = 20000;
 local MAX_COURSE_ID = 64;
 local MAX_LESSON_ID = 96;
 local MAX_QUESTION_ID = 128;
+local MAX_PLACEMENT = 200;       -- written questions of a placement test
 local SCRIPT_SCAN_WORDS = 50;   -- vocabulary entries read to find a course's scripts
 
 local courses = {};        -- id -> course
@@ -186,6 +187,48 @@ local function CopyUnits(list, titles)
 	return units;
 end
 
+-- The placement test of a course with levels (the site's placement.json), or
+-- nil: { perUnit = 0..10, questions = { { unit = <unit title>, prompt, options, answer }, ... } }.
+-- A written question is kept only when it is about a unit of the course, has
+-- two to six different options and its answer is one of them.
+local function CopyPlacement(raw, units)
+	if type(raw) ~= "table" then
+		return nil;
+	end
+	local known = {};
+	for i = 1, #units do
+		known[units[i].title] = true;
+	end
+	local placement = { perUnit = math.max(0, math.min(10, math.floor(Num(raw.perUnit) or 0))), questions = {} };
+	local list = type(raw.questions) == "table" and raw.questions or {};
+	local i = 1;
+	while list[i] ~= nil and #placement.questions < MAX_PLACEMENT do
+		local q = list[i];
+		if type(q) == "table" then
+			local unit, prompt, answer = Clean(q.unit, 120), Clean(q.prompt, 400), Clean(q.answer, 200);
+			local options, seen, hasAnswer = {}, {}, false;
+			local j = 1;
+			while type(q.options) == "table" and q.options[j] ~= nil and #options < 6 do
+				local option = Clean(q.options[j], 200);
+				if option ~= "" and not seen[option] then
+					seen[option] = true;
+					options[#options + 1] = option;
+					hasAnswer = hasAnswer or option == answer;
+				end
+				j = j + 1;
+			end
+			if known[unit] and prompt ~= "" and #options >= 2 and hasAnswer then
+				placement.questions[#placement.questions + 1] = { unit = unit, prompt = prompt, options = options, answer = answer };
+			end
+		end
+		i = i + 1;
+	end
+	if placement.perUnit == 0 and #placement.questions == 0 then
+		return nil;
+	end
+	return placement;
+end
+
 local function CopyWords(list)
 	local words = {};
 	if type(list) ~= "table" then
@@ -265,6 +308,10 @@ local function AddCourse(def)
 
 	local titles = {};
 	course.units = CopyUnits(def.units, titles);
+	-- Its units are levels (A1, A2, ...), not chapters that build on each
+	-- other: a learner may start at a later one (UI/Start.lua).
+	course.levels = Bool(def.levels);
+	course.placement = CopyPlacement(def.placement, course.units);
 	course.words = CopyWords(def.words);
 	course.lessons = {};
 	course.lessonOrder = {};

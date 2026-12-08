@@ -1,7 +1,8 @@
--- Setup.lua: the introduction. Three steps, shown by itself once, a few
+-- Setup.lua: the introduction. Four steps, shown by itself once, a few
 -- seconds after the first login with the addon: how Skrongle works and where
--- things are, how much it should ask, and which course to study, with a
--- button that starts the first lesson of that course.
+-- things are, how much it should ask, which course to study, and where to
+-- start it (a level, a lesson, or the placement test: UI/Start.lua), with a
+-- button that starts the first lesson.
 --
 --   ns.Setup.Show()       "/skrongle setup": shows it again, from step 1
 --   ns.Setup.Hide()
@@ -38,7 +39,7 @@ local Theme = ns.Theme;
 local WIDTH, HEIGHT = 460, 400;
 local INNER = 412;
 local BODY_HEIGHT = 256;
-local STEPS = 3;
+local STEPS = 4;
 local LOGIN_DELAY = 3;           -- seconds after login
 local WAIT_POLL = 0.25;          -- seconds between looks while it may not be on screen
 local COURSE_ROWS = 4;
@@ -70,6 +71,7 @@ local paceButtons = {};          -- [i] = Button, in PACES order
 local courseButtons = {};        -- [i] = Button
 local courseIds = {};            -- [i] = the course the button stands for
 local coursePrev, courseNext, coursePageText, courseEmpty;
+local startView;                 -- step 4: the chooser of UI/Start.lua
 local step = 1;
 local coursePage = 1;
 local waiting = false;           -- to come (back) on screen when the fight or the question is over
@@ -157,7 +159,7 @@ local function FillPace()
 	end
 end
 
--- Step 3: course and first lesson --------------------------------------------------------
+-- Step 3: course -------------------------------------------------------------------------
 
 local function CoursePages(count)
 	return math.max(1, math.ceil(count / COURSE_ROWS));
@@ -166,7 +168,7 @@ end
 local function BuildCourse(body)
 	local prompt = Theme.Label(body, "GameFontHighlight", INNER);
 	prompt:SetPoint("TOP", 0, 0);
-	prompt:SetText(L["Choose a course, then take its first lesson."]);
+	prompt:SetText(L["Choose a course to study."]);
 	for i = 1, COURSE_ROWS do
 		local index = i;
 		local button = Theme.Option(body, ("SkrongleSetupCourse%d"):format(i), INNER, 30);
@@ -175,7 +177,7 @@ local function BuildCourse(body)
 			if courseIds[index] then
 				ns.Settings.Set("activeCourse", courseIds[index]);
 				Setup.Refresh();
-				popup.Aim(lessonButton);
+				popup.Aim(nextButton);
 			end
 		end);
 		courseButtons[i] = button;
@@ -266,7 +268,8 @@ local function ActiveCourseButton()
 end
 
 -- What the lesson button would do for the active course, as the status
--- window words it. On a first run that is the first lesson; after
+-- window words it. On a first run that is the learner's first lesson (not
+-- always the first of the course: they may start further in); after
 -- "/skrongle setup" on a course already begun it may be another.
 local function LessonLabel()
 	local course = ns.Course.Active();
@@ -280,8 +283,7 @@ local function LessonLabel()
 	elseif not summary.nextLesson then
 		return L["All lessons taught"], false;
 	end
-	local first = ns.Course.Lessons(course.id)[1];
-	if first and first.id == summary.nextLesson.id then
+	if summary.lessonsSeen == 0 then
 		return L["Start your first lesson"], true;
 	end
 	return L["Next lesson"], true;
@@ -290,6 +292,27 @@ end
 -- Waiting --------------------------------------------------------------------------------
 
 local Appear;                    -- defined below
+
+-- Step 4: where to start -----------------------------------------------------------------
+
+local function BuildStart(body)
+	startView = ns.Start.Attach(body, {
+		-- The placement test takes the screen, and gives it back.
+		hide = function()
+			Setup.Hide();
+		end,
+		show = function()
+			Appear();
+		end,
+		changed = function(button)
+			-- The lesson button may read differently now.
+			Setup.Refresh();
+			if popup and frame:IsShown() then
+				popup.Update(button);
+			end
+		end,
+	});
+end
 
 -- Looks again every quarter second until the introduction may be on screen.
 local function Wait()
@@ -336,7 +359,12 @@ local function TakeLesson()
 end
 
 local function Go(to)
+	local was = step;
 	step = math.max(1, math.min(STEPS, to));
+	if step == 4 and was ~= 4 then
+		-- Arriving, not coming back from the placement test.
+		startView.Reset();
+	end
 	if step == 3 then
 		coursePage = ActiveCoursePage();
 	end
@@ -345,8 +373,10 @@ local function Go(to)
 		popup.Aim(nextButton);
 	elseif step == 2 then
 		popup.Aim(Saved().pace == "committed" and paceButtons[2] or paceButtons[1]);
-	else
+	elseif step == 3 then
 		popup.Aim(ActiveCourseButton());
+	else
+		popup.Aim(lessonButton:IsEnabled() and lessonButton or startView.First() or skipButton);
 	end
 end
 
@@ -369,7 +399,7 @@ local function Build()
 	dots = Theme.Dots(frame);
 	dots:SetPoint("TOP", 0, -56);
 
-	local builders = { BuildAbout, BuildPace, BuildCourse };
+	local builders = { BuildAbout, BuildPace, BuildCourse, BuildStart };
 	for i = 1, STEPS do
 		local body = CreateFrame("Frame", nil, frame);
 		body:SetSize(INNER, BODY_HEIGHT);
@@ -380,7 +410,7 @@ local function Build()
 	end
 
 	-- The controller's B button presses a button with "CloseButton" in its name.
-	-- It reads "Skip" on the first two steps and "Later" beside the lesson button.
+	-- It reads "Skip" on the first three steps and "Later" beside the lesson button.
 	local function Skip()
 		Finish();
 		ns.Print(L["type /skrongle lesson when you want a lesson, or /skrongle setup to see the introduction again."]);
@@ -415,7 +445,7 @@ local function Build()
 		if step < STEPS then
 			return nextButton;
 		end
-		return lessonButton:IsEnabled() and lessonButton or ActiveCourseButton();
+		return lessonButton:IsEnabled() and lessonButton or startView.First() or skipButton;
 	end);
 end
 
@@ -438,8 +468,10 @@ function Setup.Refresh()
 	local last = step >= STEPS;
 	if step == 2 then
 		FillPace();
-	elseif last then
+	elseif step == 3 then
 		FillCourse();
+	elseif last then
+		startView.Refresh();
 		local text, can = LessonLabel();
 		lessonButton:SetText(text);
 		lessonButton:SetEnabled(can);
