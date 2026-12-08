@@ -25,6 +25,7 @@ Core\Record.lua
 Core\Sync.lua
 Core\Items.lua
 Core\Picker.lua
+Core\Placement.lua
 Core\Grade.lua
 Core\Session.lua
 Core\Summary.lua
@@ -42,6 +43,7 @@ UI\Exercises\Build.lua
 UI\Lesson.lua
 UI\Panel.lua
 UI\Settings.lua
+UI\Start.lua
 UI\Setup.lua
 UI\Guide.lua
 UI\Import.lua

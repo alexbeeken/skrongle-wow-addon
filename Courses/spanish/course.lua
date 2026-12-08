@@ -8,9 +8,14 @@ Skrongle.RegisterCourse({
     streakDays = 0,
   },
   id = "spanish",
+  levels = true,
   meanings = {
     label = "English",
     lang = "en",
+  },
+  placement = {
+    perUnit = 3,
+    questions = {},
   },
   rules = {
     minAnswers = 3,

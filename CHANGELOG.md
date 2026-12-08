@@ -2,6 +2,14 @@
 
 The newest version is at the top. Each release has a `## <version>` heading that is the git tag without its leading `v`. CurseForge shows this whole file as the changelog of every packaged file.
 
+## 0.9.0-beta5
+
+- Start a built-in course where you want. **Where to start** in the panel, or `/skrongle start`, lets you pick a level (A1, A2 and so on in Spanish and French) or any single lesson. The lessons before it are skipped, by the same rules as a starting level on skrongle.com: nothing is marked as passed and no score is given; they are left out of your next lessons, of reviews and of the totals, and one you study anyway counts again like any other lesson. Moving the start back brings them back as new.
+- A placement test for Spanish and French: three questions from each level, in order, ending at the first level with a wrong answer. That level is where you start; with every answer right it is the level after the last one tested. Nothing in the test is recorded as progress, and you can still choose another start.
+- The introduction at first login has a fourth step, **Where do you want to start?**, with the levels and **Take the placement test**, before **Start your first lesson**.
+- For a course you imported from skrongle.com the level is still chosen on the site.
+- **Reset progress** also puts the start back at the beginning of the course.
+
 ## 0.9.0-beta4
 
 - skrongle.com's Spanish and French courses come with the addon: 101 and 75 lessons, with no account and no export. Choose one in the setup, in the settings or with `/skrongle course spanish` or `/skrongle course french`. Adventurer's Spanish stays as a short sampler.

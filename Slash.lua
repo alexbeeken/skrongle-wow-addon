@@ -38,6 +38,7 @@ local HELP = {
 	L["/skrongle settings - open the settings page"],
 	L["/skrongle set - list every setting; /skrongle set <name> <value> changes one"],
 	L["/skrongle setup - show the introduction again"],
+	L["/skrongle start - choose the level or lesson you start at, or take the placement test"],
 	L["/skrongle import - how to bring in a course from skrongle.com; /skrongle import paste opens the box to paste it into"],
 	L["/skrongle test - show an exercise from your course now (nothing is recorded)"],
 	L["/skrongle test <kind> - show one kind of exercise, for example: /skrongle test card"],
@@ -390,6 +391,8 @@ SlashCmdList["SKRONGLE"] = function(message)
 		SetCommand(argument);
 	elseif command == "setup" then
 		ns.Setup.Show();
+	elseif command == "start" then
+		ns.Start.Show();
 	elseif command == "import" then
 		ImportCommand(argument);
 	elseif command == "flight" then

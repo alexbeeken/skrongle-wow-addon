@@ -210,11 +210,107 @@ function Progress.Mastery(courseId, lessonId, now)
 	return Progress.Effective(rec.mastery, rec.last, now);
 end
 
--- The pack says the learner started above this lesson, and they have not
--- studied it here since (seen it or answered in it).
+-- Where the learner starts ---------------------------------------------------------------
+-- A learner who knows the beginning of a course may start further in, as on
+-- skrongle.com (its "starting level"). The lessons before the starting lesson
+-- are SKIPPED: nothing is passed and no score is given, they are only left
+-- out of what is taught next, of reviews and of the totals. A skipped lesson
+-- the learner studies anyway (sees it, or answers in it) is theirs from then
+-- on, like any other lesson. Moving the start changes nothing else: passes,
+-- mastery, words and the streak stay as they are, and moving it back brings
+-- the skipped lessons back as new.
+--
+-- For a course from the site the starting level is the site's: its pack marks
+-- the skipped lessons, and the game does not change it. For a built-in course
+-- it is state.start, the id of the first lesson that is not skipped (nil: the
+-- beginning).
+
+-- courseId -> { course = <course table>, count = n, at = { [lessonId] = place in learning order } }.
+-- Asked for every lesson of a course at a time, so the order is worked out
+-- once and again only when the course has changed (lessons still arriving, or
+-- the site's copy taking the place of the built-in one).
+local positions = {};
+
+local function Positions(courseId)
+	local course = ns.Course.Get(courseId);
+	local cached = positions[courseId];
+	if cached and cached.course == course and cached.count == #course.lessonOrder then
+		return cached.at;
+	end
+	local at = {};
+	local headers = ns.Course.Lessons(courseId);
+	for i = 1, #headers do
+		at[headers[i].id] = i;
+	end
+	positions[courseId] = { course = course, count = #course.lessonOrder, at = at };
+	return at;
+end
+
+-- True when the starting lesson of the course is chosen in the game.
+function Progress.CanSetStart(courseId)
+	local course = ns.Course.Get(courseId);
+	return course ~= nil and course.source ~= "site";
+end
+
+-- The id of the lesson the learner starts at, or nil for the beginning (and
+-- for a course whose start is not chosen here).
+function Progress.Start(courseId)
+	if not Progress.CanSetStart(courseId) then
+		return nil;
+	end
+	local state = Peek(courseId);
+	local start = state and state.start or nil;
+	if type(start) ~= "string" or not Header(courseId, start) then
+		return nil;
+	end
+	local headers = ns.Course.Lessons(courseId);
+	if headers[1] and headers[1].id == start then
+		return nil;
+	end
+	return start;
+end
+
+-- Starts the course at that lesson; nil, or its first lesson, for the
+-- beginning. False when the start of this course is not chosen here or the
+-- lesson is unknown.
+function Progress.SetStart(courseId, lessonId)
+	if not Progress.CanSetStart(courseId) or (lessonId ~= nil and not Header(courseId, lessonId)) then
+		return false;
+	end
+	local headers = ns.Course.Lessons(courseId);
+	if lessonId ~= nil and headers[1] and headers[1].id == lessonId then
+		lessonId = nil;
+	end
+	if lessonId == nil and not Peek(courseId) then
+		return true;
+	end
+	local state = Progress.Course(courseId);
+	if not state then
+		return false;
+	end
+	state.start = lessonId;
+	return true;
+end
+
+-- The lesson is before the start and the learner has not studied it here
+-- (seen it or answered in it).
 function Progress.IsSkipped(courseId, lessonId)
 	local header = Header(courseId, lessonId);
-	if not header or type(header.progress) ~= "table" or header.progress.skipped ~= true then
+	if not header then
+		return false;
+	end
+	local below;
+	if Progress.CanSetStart(courseId) then
+		local start = Progress.Start(courseId);
+		if start == nil then
+			return false;
+		end
+		local at = Positions(courseId);
+		below = (at[lessonId] or 0) < (at[start] or 0);
+	else
+		below = type(header.progress) == "table" and header.progress.skipped == true;
+	end
+	if not below then
 		return false;
 	end
 	local rec = PeekLesson(courseId, lessonId);

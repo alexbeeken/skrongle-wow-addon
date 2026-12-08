@@ -35,7 +35,8 @@ In a clone the game's addon list shows the version as `@project-version@`. That 
 2. Read its first page: how Skrongle works and where things are.
 3. Pick a pace. **Casual** shows words on enemy nameplates and offers a lesson when you fly. **Committed** also asks a question before vendors, trainers, the auction house, flight masters and other NPCs.
 4. Pick a course. A new install has three: Adventurer's Spanish (five short lessons), Spanish and French (the full courses from skrongle.com).
-5. Press **Start your first lesson**. If you leave before the end, the lesson is paused and you can continue it later. **Later** closes the introduction without a lesson.
+5. Say where you want to start: at the beginning, at a later level or lesson, or press **Take the placement test** (Spanish and French) and let it choose. Lessons before your start are skipped, not passed.
+6. Press **Start your first lesson**. If you leave before the end, the lesson is paused and you can continue it later. **Later** closes the introduction without a lesson.
 
 Questions at NPCs are for review: they only come from lessons you have finished. Before your first lesson an NPC asks nothing, and a small notice offers the lesson instead (**Take your first lesson**). Words on nameplates use the lessons you have finished too, and the first lesson of the course until then. For your next lesson, click the Skrongle badge on the minimap and press the lesson button, take a flight path and press **Start** on the offer, or type `/skrongle lesson`.
 

@@ -1,5 +1,6 @@
 -- Panel.lua: the main panel. The course, today's goal, the three things to
--- do (lesson, review, settings), the lesson list and the sync line.
+-- do (lesson, review, settings), the lesson list with the button for where
+-- the course is started, and the sync line.
 --
 --   ns.Panel.Toggle()    "/skrongle" and the minimap's addon list
 --   ns.Panel.Show()
@@ -99,7 +100,7 @@ local courseText, statsText, barFill, barText, hintText, emptyText, warnText;
 local shifting = {};             -- [i] = { region, { point, ... } }: what moves down for the warning
 local shift = 0;                 -- how far it is moved down now
 local lessonButton, reviewButton, settingsButton, closeButton;
-local prevButton, nextButton, pageText;
+local prevButton, nextButton, pageText, startButton;
 local rows = {};                 -- [i] = { frame, shade, strip, mark, title, state, mastery }
 local pages = { {} };            -- [page] = array of summary rows
 local page = 1;
@@ -835,6 +836,16 @@ local function Build()
 	pageText:SetTextColor(Theme.Color("muted"));
 	pageText:SetMaxLines(1);
 
+	-- Beside the pager: the level or lesson the course is started at (UI/Start.lua).
+	startButton = Theme.Button(frame, "SkronglePanelStartButton", 130, BUTTON_HEIGHT);
+	startButton:SetPoint("TOPLEFT", MARGIN, -TOP.pager);
+	startButton:SetText(L["Where to start"]);
+	startButton:SetScript("OnClick", function()
+		if ns.Start.Show() then
+			Panel.Hide();
+		end
+	end);
+
 	local divider = Theme.Divider(frame);
 	divider:SetPoint("TOPLEFT", MARGIN, -TOP.divider);
 	divider:SetPoint("TOPRIGHT", -MARGIN, -TOP.divider);
@@ -860,6 +871,7 @@ local function Build()
 		{ prevButton, { "TOPRIGHT", frame, "TOP", -70, -TOP.pager } },
 		{ nextButton, { "TOPLEFT", frame, "TOP", 70, -TOP.pager } },
 		{ pageText, { "TOP", frame, "TOP", 0, -(TOP.pager + 6) } },
+		{ startButton, { "TOPLEFT", frame, "TOPLEFT", MARGIN, -TOP.pager } },
 		{ divider, { "TOPLEFT", frame, "TOPLEFT", MARGIN, -TOP.divider }, { "TOPRIGHT", frame, "TOPRIGHT", -MARGIN, -TOP.divider } },
 		{ syncArea, { "TOPLEFT", frame, "TOPLEFT", MARGIN, -TOP.sync } },
 	};
@@ -978,6 +990,7 @@ local function Fill(summary)
 	warnText:SetText(warning and Theme.Tone("warn", warning) or "");
 	frame:SetScale(Panel.Scale(WIDTH, HEIGHT + shift));
 	settingsButton:SetEnabled(true);
+	startButton:SetShown(summary ~= nil);
 
 	if not summary then
 		courseText:SetText("");
